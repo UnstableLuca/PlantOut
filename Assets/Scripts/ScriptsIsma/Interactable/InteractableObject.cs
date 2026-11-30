@@ -122,6 +122,14 @@ public class InteractableObject : MonoBehaviour
         StartCoroutine(EndInteractionSequence());
     }
 
+    public void TriggerDirectInteraction()
+    {
+        if (!isActiveAndEnabled || anyInteracting || isInteracting) return;
+
+        currentTarget = this;
+        StartCoroutine(StartInteractionSequence());
+    }
+
     private IEnumerator EndInteractionSequence()
     {
         if (currentPlayer != null)

@@ -31,6 +31,8 @@ public class PauseController : MonoBehaviour
     [Header("Destinos del jugador")]
     public GameObject partidaRapida;
     public GameObject guiaCombos;
+    [SerializeField] private InteractableObject partidaRapidaInteractable;
+    [SerializeField] private InteractableObject guiaCombosInteractable;
 
     private void Awake()
     {
@@ -207,6 +209,44 @@ public class PauseController : MonoBehaviour
             settingsButtonCanvasGroup.alpha = 0f;
         }
     }
+
+
+    private void ExecuteTeleportAndResume(GameObject destination, InteractableObject targetInteractable = null)
+    {
+        StartCoroutine(TeleportAndResumeRoutine(destination, targetInteractable));
+    }
+
+    private IEnumerator TeleportAndResumeRoutine(GameObject destination, InteractableObject targetInteractable)
+    {
+        if (destination != null)
+        {
+            GameObject player = GameObject.FindWithTag("Player");
+            if (player != null)
+            {
+                yield return StartCoroutine(TeleportRoutine(player, destination.transform));
+            }
+        }
+
+        bool menuCerrado = false;
+        HideMenu(() => menuCerrado = true);
+
+        while (!menuCerrado)
+        {
+            yield return null;
+        }
+
+        if (PlazaManager.Instance != null)
+        {
+            PlazaManager.Instance.SetState(GameState.PlazaGameplay);
+        }
+
+        if (targetInteractable != null)
+        {
+            targetInteractable.TriggerDirectInteraction();
+        }
+    }
+    
+
     #endregion
 
     #region Botones
@@ -227,14 +267,16 @@ public class PauseController : MonoBehaviour
     {
         if (!isVisible) return;
 
-        ExecuteTeleportAndResume(partidaRapida);
+        MonoBehaviour runner = PlazaManager.Instance != null ? (MonoBehaviour)PlazaManager.Instance : this;
+        runner.StartCoroutine(TeleportAndResumeRoutine(partidaRapida, partidaRapidaInteractable));
     }
 
     public void OnClick_GuiaPlantas()
     {
         if (!isVisible) return;
 
-        ExecuteTeleportAndResume(guiaCombos);
+        MonoBehaviour runner = PlazaManager.Instance != null ? (MonoBehaviour)PlazaManager.Instance : this;
+        runner.StartCoroutine(TeleportAndResumeRoutine(guiaCombos, guiaCombosInteractable));
     }
 
     private void ExecuteTeleportAndResume(GameObject destination)
