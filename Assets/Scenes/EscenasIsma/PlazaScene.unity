@@ -17,7 +17,7 @@ RenderSettings:
   m_Fog: 1
   m_FogColor: {r: 0.14849591, g: 0.31026977, b: 0.4433962, a: 1}
   m_FogMode: 3
-  m_FogDensity: 0.035
+  m_FogDensity: 0.015
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
   m_AmbientSkyColor: {r: 0.10568706, g: 0.4757547, b: 0.8962264, a: 1}
@@ -93,7 +93,7 @@ LightmapSettings:
     m_ExportTrainingData: 0
     m_TrainingDataDestination: TrainingData
     m_LightProbeSampleCountMultiplier: 4
-  m_LightingDataAsset: {fileID: 112000000, guid: df90634be821f7f49bf591c1b1cf9c5a, type: 2}
+  m_LightingDataAsset: {fileID: 112000000, guid: d482e0716ea67864ba49918b15e2c452, type: 2}
   m_LightingSettings: {fileID: 4890085278179872738, guid: e2517fb7f8898b546b835cc5cc15a649, type: 2}
 --- !u!196 &4
 NavMeshSettings:

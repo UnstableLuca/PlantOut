@@ -16,7 +16,8 @@ Shader "2XKO/StylizedToonShader"
         _ShadowSmoothness("Shadow Smoothness", Range(0.001, 0.1)) = 0.01
 
         [Header(Rim Lighting)]
-        _RimColor("Rim Light Color", Color) = (0.8, 0.9, 1, 1)
+        // [HDR] permite que el Rim Light supere el valor 1 y active el efecto Bloom
+        [HDR] _RimColor("Rim Light Color", Color) = (0.8, 0.9, 1, 1)
         _RimThreshold("Rim Threshold", Range(0, 1)) = 0.6
         _RimSmoothness("Rim Smoothness", Range(0.001, 0.1)) = 0.05
 
@@ -45,6 +46,8 @@ Shader "2XKO/StylizedToonShader"
             HLSLPROGRAM
             #pragma vertex vertOutline
             #pragma fragment fragOutline
+            // 1. Habilitar variantes de compilación para la niebla
+            #pragma multi_compile_fog
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
@@ -57,6 +60,8 @@ Shader "2XKO/StylizedToonShader"
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
+                // 2. Variable para pasar el factor de niebla al fragment shader
+                float fogFactor   : TEXCOORD0;
             };
 
             CBUFFER_START(UnityPerMaterial)
@@ -69,12 +74,20 @@ Shader "2XKO/StylizedToonShader"
                 Varyings output;
                 float3 inflatedPos = input.positionOS.xyz + input.normalOS * _OutlineWidth;
                 output.positionCS = TransformObjectToHClip(inflatedPos);
+                
+                // 3. Calcular el factor de niebla en el vértice
+                output.fogFactor = ComputeFogFactor(output.positionCS.z);
                 return output;
             }
 
             float4 fragOutline(Varyings input) : SV_Target
             {
-                return _OutlineColor;
+                float3 color = _OutlineColor.rgb;
+                
+                // 4. Mezclar el color del outline con la niebla de la escena
+                color = MixFog(color, input.fogFactor);
+                
+                return float4(color, _OutlineColor.a);
             }
             ENDHLSL
         }
@@ -91,6 +104,8 @@ Shader "2XKO/StylizedToonShader"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            // 1. Habilitar variantes de compilación para la niebla
+            #pragma multi_compile_fog
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -105,12 +120,14 @@ Shader "2XKO/StylizedToonShader"
 
             struct Varyings
             {
-                float4 positionCS : SV_POSITION;
-                float2 uv         : TEXCOORD0;
-                float3 worldPos   : TEXCOORD1;
-                float3 worldNormal  : TEXCOORD2;
-                float3 worldTangent : TEXCOORD3;
+                float4 positionCS     : SV_POSITION;
+                float2 uv             : TEXCOORD0;
+                float3 worldPos       : TEXCOORD1;
+                float3 worldNormal    : TEXCOORD2;
+                float3 worldTangent   : TEXCOORD3;
                 float3 worldBitangent : TEXCOORD4;
+                // 2. Variable para el factor de niebla
+                float fogFactor       : TEXCOORD5;
             };
 
             TEXTURE2D(_BaseMap);
@@ -119,6 +136,9 @@ Shader "2XKO/StylizedToonShader"
             TEXTURE2D(_BumpMap);
             SAMPLER(sampler_BumpMap);
 
+            // IMPORTANTE: Para mantener compatibilidad con SRP Batcher,
+            // el CBUFFER debe tener exactamente las mismas variables en todos los pases propios,
+            // o bien incluir las de Outline aquí aunque no se usen.
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
                 float4 _BaseColor;
@@ -129,6 +149,8 @@ Shader "2XKO/StylizedToonShader"
                 float4 _RimColor;
                 float _RimThreshold;
                 float _RimSmoothness;
+                float4 _OutlineColor;
+                float _OutlineWidth;
             CBUFFER_END
 
             Varyings vert(Attributes input)
@@ -143,6 +165,9 @@ Shader "2XKO/StylizedToonShader"
                 output.worldTangent   = normalInputs.tangentWS;
                 output.worldBitangent = normalInputs.bitangentWS;
                 output.uv             = TRANSFORM_TEX(input.uv, _BaseMap);
+                
+                // 3. Calcular el factor de niebla
+                output.fogFactor      = ComputeFogFactor(posInputs.positionCS.z);
 
                 return output;
             }
@@ -156,7 +181,6 @@ Shader "2XKO/StylizedToonShader"
                 float4 rawNormal = SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, input.uv);
                 float3 normalTS = UnpackNormalScale(rawNormal, _BumpScale);
 
-                // Matriz TBN para convertir la normal a World Space
                 float3x3 tbn = float3x3(
                     normalize(input.worldTangent),
                     normalize(input.worldBitangent),
@@ -189,10 +213,23 @@ Shader "2XKO/StylizedToonShader"
                 // Combinación final
                 float3 finalRGB = albedo.rgb * toonColor + rimColor;
 
+                // 4. Aplicar la niebla antes de devolver el color final
+                finalRGB = MixFog(finalRGB, input.fogFactor);
+
                 return float4(finalRGB, albedo.a);
             }
             ENDHLSL
         }
+
+        // ------------------------------------------------------------------
+        // PASSES ADICIONALES PARA POSTPROCESADO Y SOMBRAS EN URP
+        // ------------------------------------------------------------------
+        // Permite que el objeto proyecte sombras en el escenario
+        UsePass "Universal Render Pipeline/Lit/ShadowCaster"
+        // Necesario para Depth of Field, Fog basado en profundidad, etc.
+        UsePass "Universal Render Pipeline/Lit/DepthOnly"
+        // Necesario para Screen Space Ambient Occlusion (SSAO) y Decals
+        UsePass "Universal Render Pipeline/Lit/DepthNormals"
     }
     FallBack "Hidden/Universal Render Pipeline/FallbackError"
 }
