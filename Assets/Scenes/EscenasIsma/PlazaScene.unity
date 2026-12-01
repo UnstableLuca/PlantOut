@@ -5936,7 +5936,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   greenhouseCenter: {fileID: 1802573634}
   mainCamera: {fileID: 1933740146}
-  currentCameraMode: 0
+  currentCameraMode: 1
   cameraTransitionSpeed: 8
   shoulderOffset: {x: 0.75, y: 3, z: 10}
   shoulderLookAtHeight: 0
@@ -25365,11 +25365,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 387861350674667250, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_AdditionalLightsShadowResolutionTier
-      value: 1
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 764216750774772040, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_Shadows.m_Type
       value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 764216750774772040, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
+      propertyPath: m_Shadows.m_Resolution
+      value: 128
       objectReference: {fileID: 0}
     - target: {fileID: 777575657326745545, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: Lens.FieldOfView
@@ -25381,11 +25385,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 898167649765550208, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_AdditionalLightsShadowResolutionTier
-      value: 1
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 913837162166401316, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_AdditionalLightsShadowResolutionTier
-      value: 1
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 1060228302900566791, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: vcamPause
@@ -25395,49 +25399,81 @@ PrefabInstance:
       propertyPath: m_Shadows.m_Type
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 1265294865954844035, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
+      propertyPath: m_Shadows.m_Resolution
+      value: 128
+      objectReference: {fileID: 0}
     - target: {fileID: 1402783130368384462, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_Shadows.m_Type
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 1402783130368384462, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
+      propertyPath: m_Shadows.m_Resolution
+      value: 128
+      objectReference: {fileID: 0}
     - target: {fileID: 1721947067680413684, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_AdditionalLightsShadowResolutionTier
-      value: 1
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 2124216304173585048, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_AdditionalLightsShadowResolutionTier
-      value: 1
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 2174651319523043875, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_AdditionalLightsShadowResolutionTier
-      value: 1
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 2563809986937047556, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_Shadows.m_Type
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 2563809986937047556, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
+      propertyPath: m_Shadows.m_Resolution
+      value: 128
+      objectReference: {fileID: 0}
     - target: {fileID: 3036421574274499371, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_Shadows.m_Type
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 3036421574274499371, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
+      propertyPath: m_Shadows.m_Resolution
+      value: 128
+      objectReference: {fileID: 0}
     - target: {fileID: 4046244442220784542, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_AdditionalLightsShadowResolutionTier
-      value: 1
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 4237079604091376721, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_AdditionalLightsShadowResolutionTier
-      value: 1
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 4699307744516684684, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_Shadows.m_Type
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 4699307744516684684, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
+      propertyPath: m_Shadows.m_Resolution
+      value: 128
+      objectReference: {fileID: 0}
+    - target: {fileID: 5021726964017644318, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5021726964017644318, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
+      propertyPath: m_Color.g
+      value: 0.7008498
+      objectReference: {fileID: 0}
+    - target: {fileID: 5021726964017644318, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
+      propertyPath: m_Color.r
+      value: 0.3726415
+      objectReference: {fileID: 0}
     - target: {fileID: 5412029779580423493, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_AdditionalLightsShadowResolutionTier
-      value: 1
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 5469996577745859072, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_AdditionalLightsShadowResolutionTier
-      value: 1
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 5543522803698740679, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_LocalPosition.x
@@ -25483,25 +25519,45 @@ PrefabInstance:
       propertyPath: m_Shadows.m_Type
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 5600230221444076603, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
+      propertyPath: m_Shadows.m_Resolution
+      value: 128
+      objectReference: {fileID: 0}
     - target: {fileID: 5873151073638869475, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_Shadows.m_Type
       value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5873151073638869475, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
+      propertyPath: m_Shadows.m_Resolution
+      value: 128
+      objectReference: {fileID: 0}
+    - target: {fileID: 5970008384552086777, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
+      propertyPath: m_Shadows.m_Resolution
+      value: 128
       objectReference: {fileID: 0}
     - target: {fileID: 6323706950792485376, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_Shadows.m_Type
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 6323706950792485376, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
+      propertyPath: m_Shadows.m_Resolution
+      value: 128
+      objectReference: {fileID: 0}
     - target: {fileID: 6471304217189945642, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_AdditionalLightsShadowResolutionTier
-      value: 1
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 6478338780828401741, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_AdditionalLightsShadowResolutionTier
-      value: 1
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 6605631701955887200, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_Shadows.m_Type
       value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6605631701955887200, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
+      propertyPath: m_Shadows.m_Resolution
+      value: 128
       objectReference: {fileID: 0}
     - target: {fileID: 6700775411000392595, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_Name
@@ -25509,31 +25565,59 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6861721662002313803, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_AdditionalLightsShadowResolutionTier
-      value: 1
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 7235428106194803218, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_AdditionalLightsShadowResolutionTier
-      value: 1
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 7274821241260927771, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_AdditionalLightsShadowResolutionTier
-      value: 1
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 7421455136047599887, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_Shadows.m_Type
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 7421455136047599887, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
+      propertyPath: m_Shadows.m_Resolution
+      value: 128
+      objectReference: {fileID: 0}
+    - target: {fileID: 7683317581340999757, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
+      propertyPath: m_Shadows.m_Type
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7683317581340999757, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
+      propertyPath: m_Shadows.m_Resolution
+      value: 128
+      objectReference: {fileID: 0}
     - target: {fileID: 7907641445449809783, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_Shadows.m_Type
       value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7907641445449809783, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
+      propertyPath: m_Shadows.m_Resolution
+      value: 128
       objectReference: {fileID: 0}
     - target: {fileID: 8048675797623967496, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_Shadows.m_Type
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 8048675797623967496, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
+      propertyPath: m_Shadows.m_Resolution
+      value: 128
+      objectReference: {fileID: 0}
+    - target: {fileID: 8127370791092463618, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
+      propertyPath: m_AdditionalLightsShadowResolutionTier
+      value: -1
+      objectReference: {fileID: 0}
     - target: {fileID: 8839168208879717735, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
       propertyPath: m_Shadows.m_Type
       value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8839168208879717735, guid: 96ee557b1ec8c404ea0f623df5bc5604, type: 3}
+      propertyPath: m_Shadows.m_Resolution
+      value: 128
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
