@@ -1,4 +1,5 @@
 using TMPro;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -13,6 +14,8 @@ public class VictoryScreen : MonoBehaviour
     [SerializeField] CinematicDirector director;
 
     [Header("Pantalla de victoria")]
+    [Tooltip("Arrastra aqui la referencia a la CinemachineCamera.")]
+    [SerializeField] CinemachineCamera victoryCam;
     [Tooltip("El objeto Victoria (empieza desactivado)")]
     [SerializeField] GameObject victoryRoot;
     [Tooltip("Caja que marca el sitio de la planta ganadora (se oculta)")]
@@ -120,6 +123,8 @@ public class VictoryScreen : MonoBehaviour
         CharacterUI win = leftWins ? left : right;
         CharacterUI lose = leftWins ? right : left;
 
+        victoryCam.Priority = 1;
+
         if (hideOnVictory != null)
             foreach (GameObject go in hideOnVictory)
                 if (go != null) go.SetActive(false);
@@ -152,6 +157,8 @@ public class VictoryScreen : MonoBehaviour
         if (hideOnVictory != null)
             foreach (GameObject go in hideOnVictory)
                 if (go != null) go.SetActive(true);
+
+        victoryCam.Priority = -1;
     }
 
     void ClearModels()
@@ -238,7 +245,14 @@ public class VictoryScreen : MonoBehaviour
             DestroyImmediate(script);
 
         copy.transform.SetParent(parent, false);
-        Destroy(holder);
+        
+        Transform armature = copy.transform.Find("Armature");
+        if (armature != null)
+        {
+            if (copy.name == "Maxilon(Clone)") armature.position = new Vector3(armature.position.x, armature.position.y + 0.21f, armature.position.z);
+            armature.localScale = new Vector3(0.04f, 0.04f, 0.04f);
+        }
+
         return copy;
     }
 
