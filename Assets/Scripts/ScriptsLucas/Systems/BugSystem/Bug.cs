@@ -80,7 +80,8 @@ public class Bug : MonoBehaviour, IDamageable, IShootable
     public Transform AimPoint => transform;
 
     public bool CanBeTargeted =>
-        (state == BugState.Telegraph || state == BugState.Swoop) && Time.timeAsDouble <= vulnerableUntil;
+        state == BugState.Stunned ||   // parreado: se le puede disparar mientras esta aturdido
+        ((state == BugState.Telegraph || state == BugState.Swoop) && Time.timeAsDouble <= vulnerableUntil);
 
     /// <summary>True si esta flotando tranquilo y se le puede mandar a atravesar una nube.</summary>
     public bool CanCross => state == BugState.Idle;

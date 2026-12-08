@@ -134,6 +134,14 @@ public class MaxilonSkills : SkillController
         // En modo caza, mantener la habilidad sirve para salir
         if (hunting)
         {
+            // Con la barra llena la ultimate sale al momento (antes solo empezaba a salir del modo caza)
+            if (fighter.CanAct && fighter.SkillBar + 0.0001f >= fighter.MaxSkillUses)
+            {
+                ExitHunt();
+                StartUltimate();
+                return;
+            }
+
             exitHolding = true;
             exitTimer = 0f;
             return;
@@ -263,7 +271,10 @@ public class MaxilonSkills : SkillController
         {
             ScheduleCrossings();
 
-            if (exitHolding)
+            // Sale solo cuando ya han salido todos los bichos invocados y no queda ninguno vivo
+            if (Time.time >= summonBlockedUntil && spawner != null && spawner.AliveFor(fighter) == 0)
+                ExitHunt();
+            else if (exitHolding)
             {
                 exitTimer += Time.deltaTime;
                 if (exitTimer >= exitHuntHold) ExitHunt();

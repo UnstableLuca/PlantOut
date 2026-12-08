@@ -47,7 +47,49 @@ public class FighterInput : MonoBehaviour
             if (!string.IsNullOrEmpty(customSkill)) skill.AddBinding(customSkill);
         }
 
+        DisableOtherPlayersKeys();
         ConfigureDevices();
+    }
+
+    // Cada FighterInput tiene su propia copia del asset, pero dentro de ella Melee/Ranged/Block/Skill
+    // tienen las teclas de los dos jugadores. Una accion de tipo Button solo sigue al control mas pulsado:
+    // si el otro jugador mantiene su tecla, la tuya no dispara 'performed'. Por eso se anulan aqui
+    // las teclas que no son de este jugador.
+    private void DisableOtherPlayersKeys()
+    {
+        foreach (InputAction action in new[] { melee, ranged, block, skill })
+        {
+            for (int i = 0; i < action.bindings.Count; i++)
+            {
+                InputBinding binding = action.bindings[i];
+                if (binding.isComposite || binding.isPartOfComposite) continue;
+
+                string path = binding.path;
+                if (string.IsNullOrEmpty(path) || !path.StartsWith("<Keyboard>/", System.StringComparison.OrdinalIgnoreCase)) continue;
+
+                if (!IsOwnKey(path.ToLower()))
+                    action.ApplyBindingOverride(i, string.Empty);
+            }
+        }
+    }
+
+    private bool IsOwnKey(string path)
+    {
+        switch (keyboardLayout)
+        {
+            case KeyboardLayout.Player1_WASD:
+                return path == "<keyboard>/d" || path == "<keyboard>/a" ||
+                       path == "<keyboard>/s" || path == "<keyboard>/w";
+
+            case KeyboardLayout.Player2_IJKL:
+                return path == "<keyboard>/j" || path == "<keyboard>/l" ||
+                       path == "<keyboard>/k" || path == "<keyboard>/i";
+
+            case KeyboardLayout.Custom:
+                return path == customMelee.ToLower() || path == customRanged.ToLower() ||
+                       path == customBlock.ToLower() || path == customSkill.ToLower();
+        }
+        return false;
     }
 
     private void ConfigureDevices()
@@ -116,24 +158,7 @@ public class FighterInput : MonoBehaviour
         }
 
         if (ctx.control.device is Keyboard)
-        {
-            string path = "<Keyboard>/" + ctx.control.name.ToLower();
-
-            switch (keyboardLayout)
-            {
-                case KeyboardLayout.Player1_WASD:
-                    return path == "<Keyboard>/d" || path == "<Keyboard>/a" ||
-                           path == "<Keyboard>/s" || path == "<Keyboard>/w";
-
-                case KeyboardLayout.Player2_IJKL:
-                    return path == "<Keyboard>/j" || path == "<Keyboard>/l" ||
-                           path == "<Keyboard>/k" || path == "<Keyboard>/i";
-
-                case KeyboardLayout.Custom:
-                    return path == customMelee.ToLower() || path == customRanged.ToLower() ||
-                           path == customBlock.ToLower() || path == customSkill.ToLower();
-            }
-        }
+            return IsOwnKey("<keyboard>/" + ctx.control.name.ToLower());
 
         return false;
     }

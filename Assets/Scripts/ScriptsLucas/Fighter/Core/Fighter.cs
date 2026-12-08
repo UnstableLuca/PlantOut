@@ -421,9 +421,13 @@ public class Fighter : MonoBehaviour, IFighter
     void PlayHitReaction(bool force)
     {
         if (CharacterAnimator == null) return;
-        if (!force && Time.time < nextHitAnimTime) return;   // golpes muy seguidos: no reiniciar la animacion
 
+        // Rafaga continua (p. ej. los ticks de 0,1 s de la ulti de Spyke): la animacion sale solo al
+        // principio. Cada golpe dentro del cooldown lo alarga, asi no se reinicia cada hitAnimCooldown
+        bool inBurst = Time.time < nextHitAnimTime;
         nextHitAnimTime = Time.time + hitAnimCooldown;
+        if (!force && inBurst) return;
+
         CharacterAnimator.SetTrigger("Hit");
     }
 
@@ -530,10 +534,15 @@ public class Fighter : MonoBehaviour, IFighter
 
     public void ApplySlow(float factor, float duration)
     {
+        if (duration <= 0f) return;
+
+        // Si ya habia un slow activo se queda el mas fuerte
+        float clamped = Mathf.Clamp(factor, 0.1f, 1f);
+        actionSpeed = slowTimer > 0f ? Mathf.Min(actionSpeed, clamped) : clamped;
+
         float newSlow = Mathf.Max(slowTimer, duration);
         if (newSlow > slowTimer) slowDuration = newSlow;
         slowTimer = newSlow;
-        slowTimer = Mathf.Max(slowTimer, duration);
     }
 
     public void ApplyBleed(IDamageable source, float dps, float duration, float endBurstDamage)

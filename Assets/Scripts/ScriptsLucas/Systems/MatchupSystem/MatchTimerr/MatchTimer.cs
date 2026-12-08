@@ -111,6 +111,10 @@ public class MatchTimer : MonoBehaviour
         if (playerRight != null) playerRight.ClearEffects(false);
         if (bugSpawner != null) bugSpawner.ClearAll();
 
+        // Los proyectiles que aun vuelan no pueden puntuar despues del final
+        foreach (Projectile p in FindObjectsByType<Projectile>())
+            if (p != null) Destroy(p.gameObject);
+
         MatchEnded?.Invoke(winner);
         if (director != null) director.PlayWinnerOutro(winner);
     }
@@ -136,6 +140,8 @@ public class MatchTimer : MonoBehaviour
 
     void UpdateText()
     {
+        if (timerText == null) return;
 
+        timerText.text = ((int) remaining).ToString();
     }
 }

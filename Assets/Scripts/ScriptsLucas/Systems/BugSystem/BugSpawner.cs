@@ -198,6 +198,14 @@ public class BugSpawner : MonoBehaviour
         }
     }
 
+    /// <summary>Bichos vivos en el carril de esa planta.</summary>
+    public int AliveFor(Fighter plant)
+    {
+        foreach (var lane in lanes)
+            if (lane.fighter == plant) return lane.alive;
+        return 0;
+    }
+
     public void SummonBugs(Fighter plant, int count, float interval)
     {
         if (bugPrefabs == null || bugPrefabs.Count == 0 || count <= 0) return;

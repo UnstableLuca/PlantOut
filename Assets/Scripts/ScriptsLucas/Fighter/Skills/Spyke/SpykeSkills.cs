@@ -145,7 +145,9 @@ public class SpykeSkills : SkillController
     {
         float dt = Time.deltaTime;
 
-        if (armsTimer > 0f)
+        // Durante la ultimate el contador de brazos se pausa: si caducara, ArmCount = 0 dispararia
+        // AnyState -> newarm_000 en las capas de brazos y al acabar se verian crecer otra vez
+        if (armsTimer > 0f && phase != Phase.Ultimate)
         {
             armsTimer -= dt;
             if (armsTimer <= 0f) SetArms(0);
@@ -274,6 +276,11 @@ public class SpykeSkills : SkillController
         fighter.ResetCombatTriggers();
         fighter.PlayAnimation(ultimateTrigger);
         SetArmLayersWeight(0f);
+
+        // La ultimate acaba con los 4 brazos: ArmCount a tope para que las capas de brazos
+        // no salten a newarm_000 (ArmCount == 0) mientras dura
+        if (animator != null && !string.IsNullOrEmpty(armCountParameter))
+            animator.SetInteger(armCountParameter, maxArms);
         UltimateChanged?.Invoke(true);
     }
 

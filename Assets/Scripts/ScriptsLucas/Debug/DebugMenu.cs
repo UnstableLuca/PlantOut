@@ -17,6 +17,11 @@ public class DebugMenu : MonoBehaviour
 
     private Rect windowRect = new Rect(20, 20, 320, 420);
 
+    void Awake()
+    {
+        if (bugSpawner == null) bugSpawner = BugSpawner.Instance != null ? BugSpawner.Instance : FindAnyObjectByType<BugSpawner>();
+    }
+
     void Update()
     {
         if (Keyboard.current != null && Keyboard.current[toggleKey].wasPressedThisFrame)

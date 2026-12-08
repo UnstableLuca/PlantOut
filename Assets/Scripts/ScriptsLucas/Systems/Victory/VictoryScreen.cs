@@ -245,6 +245,7 @@ public class VictoryScreen : MonoBehaviour
             DestroyImmediate(script);
 
         copy.transform.SetParent(parent, false);
+        Destroy(holder);   // ya esta vacio: si no se borra se acumula uno por planta en cada partida
         
         Transform armature = copy.transform.Find("Armature");
         if (armature != null)
