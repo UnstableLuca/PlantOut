@@ -8938,8 +8938,8 @@ MonoBehaviour:
   defaultSelectedButton: {fileID: 1915670411}
   partidaRapida: {fileID: 8374563575115436789}
   guiaCombos: {fileID: 6116865372213452919}
-  partidaRapidaInteractable: {fileID: 0}
-  guiaCombosInteractable: {fileID: 0}
+  partidaRapidaInteractable: {fileID: 1978636769}
+  guiaCombosInteractable: {fileID: 3383245366038308773}
 --- !u!1 &2024029589
 GameObject:
   m_ObjectHideFlags: 0
@@ -14196,7 +14196,7 @@ MonoBehaviour:
   botonConfirmarJ2: {fileID: 8764471272138721324}
   botonVolverJ2: {fileID: 6714364839685760299}
   botonJugarVS: {fileID: 3865218688568063042}
-  nombreEscenaCombate: PruebasLucas 1
+  nombreEscenaCombate: FightScene
   saltarNoDisponibles: 0
   textoBloqueada: "Pr\xF3ximamente"
   candadoUI: {fileID: 1490528761}
