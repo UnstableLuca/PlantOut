@@ -14196,7 +14196,7 @@ MonoBehaviour:
   botonConfirmarJ2: {fileID: 8764471272138721324}
   botonVolverJ2: {fileID: 6714364839685760299}
   botonJugarVS: {fileID: 3865218688568063042}
-  nombreEscenaCombate: PruebasLucas 1
+  nombreEscenaCombate: FightScene
   saltarNoDisponibles: 0
   textoBloqueada: "Pr\xF3ximamente"
   candadoUI: {fileID: 1490528761}
