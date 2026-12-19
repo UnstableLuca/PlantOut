@@ -45,6 +45,16 @@
                     "interactions": "Press",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "CameraCycle",
+                    "type": "PassThrough",
+                    "id": "4a6be13d-71a3-449e-8f77-8b3506cad726",
+                    "expectedControlType": "Axis",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -243,6 +253,28 @@
                     "processors": "",
                     "groups": "",
                     "action": "Dialogue Skip",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "fccd603e-0d87-490b-853e-5c703c1f6b2d",
+                    "path": "<Mouse>/scroll/up",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "CameraCycle",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "ad31a48f-ed0c-4e7b-819d-6aa8bc0328e6",
+                    "path": "<Gamepad>/buttonNorth",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Gamepad",
+                    "action": "CameraCycle",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

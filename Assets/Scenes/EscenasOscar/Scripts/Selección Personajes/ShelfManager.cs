@@ -84,6 +84,17 @@ public class ShelfManager : MonoBehaviour
     public string textoBloqueada = "Próximamente";
     [Tooltip("UI de candado que se enseña al mirar una planta bloqueada")]
     public GameObject candadoUI;
+
+    [Header("Audio / SFX")]
+    public SoundVariation sfxAbrirEstanteria;   // Al abrir el cajón / iniciar
+    public SoundVariation sfxCambiarBolsa;      // NextPlant / PreviousPlant
+    public SoundVariation sfxConfirmar;         // Confirmar J1 / J2
+    public SoundVariation sfxVolver;            // Regresar a J1 / Salir
+    public SoundVariation sfxCandado;           // Al pasar o intentar elegir una planta bloqueada
+    public SoundVariation sfxPantallaVS;        // Impacto cuando aparece el VS
+    public SoundVariation sfxIniciarCombate;    // Al pulsar Jugar en la pantalla VS
+
+
     private int turnoJugador = 1;
     private int seleccionJugador1 = -1;
     private int seleccionJugador2 = -1;
@@ -193,6 +204,7 @@ public class ShelfManager : MonoBehaviour
         {
             animatorCajon.enabled = true;
             animatorCajon.SetBool("sistemaIniciado", true);
+            if (sfxAbrirEstanteria != null) sfxAbrirEstanteria.PlayRandom();
         }
 
         ForcedInstantPosition();
@@ -350,6 +362,7 @@ public class ShelfManager : MonoBehaviour
         }
 
         currentIndex = BuscarIndice(currentIndex, 1);
+        if (sfxCambiarBolsa != null) sfxCambiarBolsa.PlayRandom();
         UpdateUIAndStates();
     }
 
@@ -364,6 +377,7 @@ public class ShelfManager : MonoBehaviour
         }
 
         currentIndex = BuscarIndice(currentIndex, -1);
+        if (sfxCambiarBolsa != null) sfxCambiarBolsa.PlayRandom();
         UpdateUIAndStates();
     }
 
@@ -420,9 +434,14 @@ public class ShelfManager : MonoBehaviour
             if (EsSeleccionable(i)) return i;
         return 0;  
     }
+
     private void MostrarCandado(bool visible)
     {
-        if (candadoUI != null && candadoUI.activeSelf != visible) candadoUI.SetActive(visible);
+        if (candadoUI != null && candadoUI.activeSelf != visible)
+        {
+            candadoUI.SetActive(visible);
+        }
+        if (visible && sfxCandado != null) sfxCandado.PlayRandom();
     }
 
     private void UpdateShelfPositions()
@@ -450,7 +469,13 @@ public class ShelfManager : MonoBehaviour
     {
         if (turnoJugador == 1)
         {
-            if (!EsSeleccionable(currentIndex)) return;
+
+            if (!EsSeleccionable(currentIndex))
+            {
+                if (sfxCandado != null) sfxCandado.PlayRandom();
+                return;
+            }
+            if (sfxConfirmar != null) sfxConfirmar.PlayRandom();
             seleccionJugador1 = currentIndex;
 
             if (plants[seleccionJugador1] != null)
@@ -487,6 +512,8 @@ public class ShelfManager : MonoBehaviour
     {
         if (turnoJugador == 2 && !estaDescartando)
         {
+            if (sfxVolver != null) sfxVolver.PlayRandom();
+
             turnoJugador = 1;
             estaDescartando = true;
 
@@ -525,7 +552,13 @@ public class ShelfManager : MonoBehaviour
     {
         if (turnoJugador == 2 && !estaDescartando && !enPantallaVS && !enTransicion)
         {
-            if (!EsSeleccionable(currentIndex)) return;
+            if (!EsSeleccionable(currentIndex))
+            {
+                if (sfxCandado != null) sfxCandado.PlayRandom();
+                return;
+            }
+            if (sfxConfirmar != null) sfxConfirmar.PlayRandom();
+
             seleccionJugador2 = currentIndex;
 
             if (plants[seleccionJugador2] != null)
@@ -569,6 +602,7 @@ public class ShelfManager : MonoBehaviour
         if (animatorPantallaVS != null)
         {
             animatorPantallaVS.SetTrigger("MostrarVS");
+            if (sfxPantallaVS != null) sfxPantallaVS.PlayRandom();
         }
 
         if (botonJugarVS != null)
@@ -596,6 +630,7 @@ public class ShelfManager : MonoBehaviour
 
     public void BotonJugarPartida()
     {
+        if (sfxIniciarCombate != null) sfxIniciarCombate.PlayRandom();
         SceneManager.LoadScene(nombreEscenaCombate);
     }
 
@@ -722,6 +757,7 @@ public class ShelfManager : MonoBehaviour
         if (animatorCajon != null)
         {
             animatorCajon.SetBool("sistemaIniciado", false);
+            if (sfxVolver != null) sfxVolver.PlayRandom();
         }
 
         yield return new WaitForSeconds(tiempoBlendCamara);

@@ -11,6 +11,11 @@ public class MenuButton : MonoBehaviour
     [SerializeField] private float animDuration = 0.15f;
     [SerializeField] private float basePositionX = 420f;
 
+    [Header("UI Sonidos")]
+    [SerializeField] private SoundVariation uiHover;
+    [SerializeField] private SoundVariation uiSelect;
+    [SerializeField] private SoundVariation uiTransition;
+
     private RectTransform rectTransform;
     private Button button;
     private Coroutine activeMoveCoroutine;
@@ -53,6 +58,8 @@ public class MenuButton : MonoBehaviour
     private void SelectButton()
     {
         float targetX = basePositionX - shiftAmount;
+        if (uiHover != null) uiHover.PlayRandom();
+
         MoveToX(targetX);
     }
 
@@ -71,6 +78,8 @@ public class MenuButton : MonoBehaviour
     {
         float elapsed = 0f;
         float startX = rectTransform.anchoredPosition.x;
+
+        if (targetX == 1500 &&uiTransition != null) uiTransition.PlayRandom();
 
         while (elapsed < animDuration)
         {

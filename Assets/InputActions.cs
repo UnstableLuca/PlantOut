@@ -131,6 +131,16 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
                     ""interactions"": ""Press"",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""CameraCycle"",
+                    ""type"": ""PassThrough"",
+                    ""id"": ""4a6be13d-71a3-449e-8f77-8b3506cad726"",
+                    ""expectedControlType"": ""Axis"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -329,6 +339,28 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": """",
                     ""action"": ""Dialogue Skip"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""fccd603e-0d87-490b-853e-5c703c1f6b2d"",
+                    ""path"": ""<Mouse>/scroll/up"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""CameraCycle"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""ad31a48f-ed0c-4e7b-819d-6aa8bc0328e6"",
+                    ""path"": ""<Gamepad>/buttonNorth"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Gamepad"",
+                    ""action"": ""CameraCycle"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -1110,6 +1142,7 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
         m_Plaza_Interact = m_Plaza.FindAction("Interact", throwIfNotFound: true);
         m_Plaza_Pause = m_Plaza.FindAction("Pause", throwIfNotFound: true);
         m_Plaza_DialogueSkip = m_Plaza.FindAction("Dialogue Skip", throwIfNotFound: true);
+        m_Plaza_CameraCycle = m_Plaza.FindAction("CameraCycle", throwIfNotFound: true);
         // UI
         m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
         m_UI_Navigate = m_UI.FindAction("Navigate", throwIfNotFound: true);
@@ -1214,6 +1247,7 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
     private readonly InputAction m_Plaza_Interact;
     private readonly InputAction m_Plaza_Pause;
     private readonly InputAction m_Plaza_DialogueSkip;
+    private readonly InputAction m_Plaza_CameraCycle;
     /// <summary>
     /// Provides access to input actions defined in input action map "Plaza".
     /// </summary>
@@ -1241,6 +1275,10 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Plaza/DialogueSkip".
         /// </summary>
         public InputAction @DialogueSkip => m_Wrapper.m_Plaza_DialogueSkip;
+        /// <summary>
+        /// Provides access to the underlying input action "Plaza/CameraCycle".
+        /// </summary>
+        public InputAction @CameraCycle => m_Wrapper.m_Plaza_CameraCycle;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -1279,6 +1317,9 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
             @DialogueSkip.started += instance.OnDialogueSkip;
             @DialogueSkip.performed += instance.OnDialogueSkip;
             @DialogueSkip.canceled += instance.OnDialogueSkip;
+            @CameraCycle.started += instance.OnCameraCycle;
+            @CameraCycle.performed += instance.OnCameraCycle;
+            @CameraCycle.canceled += instance.OnCameraCycle;
         }
 
         /// <summary>
@@ -1302,6 +1343,9 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
             @DialogueSkip.started -= instance.OnDialogueSkip;
             @DialogueSkip.performed -= instance.OnDialogueSkip;
             @DialogueSkip.canceled -= instance.OnDialogueSkip;
+            @CameraCycle.started -= instance.OnCameraCycle;
+            @CameraCycle.performed -= instance.OnCameraCycle;
+            @CameraCycle.canceled -= instance.OnCameraCycle;
         }
 
         /// <summary>
@@ -1759,6 +1803,13 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnDialogueSkip(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "CameraCycle" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnCameraCycle(InputAction.CallbackContext context);
     }
     /// <summary>
     /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "UI" which allows adding and removing callbacks.

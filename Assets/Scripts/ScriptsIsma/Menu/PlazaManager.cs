@@ -87,7 +87,7 @@ public class PlazaManager : MonoBehaviour
         switch (newState)
         {
             case GameState.Splash:
-                if (vcamSplash) vcamSplash.Priority = 20;
+                if (vcamSplash) vcamSplash.Priority = 25;
 
                 splashUI.SetActive(true);
 
@@ -95,7 +95,7 @@ public class PlazaManager : MonoBehaviour
                 break;
 
             case GameState.MainMenu:
-                if (vcamPause) vcamPause.Priority = 20;
+                if (vcamPause) vcamPause.Priority = 25;
 
                 if (playerMovement) playerMovement.DisableMovement();
 
@@ -103,7 +103,7 @@ public class PlazaManager : MonoBehaviour
                 break;
 
             case GameState.PlazaGameplay:
-                if (vcamPlaza) vcamPlaza.Priority = 20;
+                if (vcamPlaza) vcamPlaza.Priority = 25;
 
                 if (playerMovement) playerMovement.EnableMovement();
                 break;
@@ -118,7 +118,7 @@ public class PlazaManager : MonoBehaviour
 
         if (targetCamera != null)
         {
-            targetCamera.Priority = 20;
+            targetCamera.Priority = 25;
         }
     }
 }
