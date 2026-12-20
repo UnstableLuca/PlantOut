@@ -34,6 +34,8 @@ public class PauseController : MonoBehaviour
     [SerializeField] private InteractableObject partidaRapidaInteractable;
     [SerializeField] private InteractableObject guiaCombosInteractable;
 
+    private bool isSettingsOpen = false;
+
     private void Awake()
     {
         menuCanvasGroup = GetComponent<CanvasGroup>();
@@ -263,6 +265,17 @@ public class PauseController : MonoBehaviour
         });
     }
 
+    public void SetSettingsOpen(bool open)
+    {
+        isSettingsOpen = open;
+
+        if (menuCanvasGroup != null)
+        {
+            menuCanvasGroup.interactable = !open;
+            menuCanvasGroup.blocksRaycasts = !open;
+            menuCanvasGroup.alpha = open ? 0f : (isVisible ? 1f : 0f);
+        }
+    }
     public void OnClick_PartidaRapida()
     {
         if (!isVisible) return;
