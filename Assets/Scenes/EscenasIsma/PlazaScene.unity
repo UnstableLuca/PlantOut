@@ -17862,6 +17862,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1739968862}
   - component: {fileID: 1739968863}
+  - component: {fileID: 1739968864}
   m_Layer: 0
   m_Name: PlazaManager
   m_TagString: Untagged
@@ -17904,6 +17905,23 @@ MonoBehaviour:
   vcamSplash: {fileID: 850778557}
   vcamPause: {fileID: 801368226}
   vcamPlaza: {fileID: 1309332546}
+--- !u!114 &1739968864
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1739968861}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09bee11c58d19e64c9c4f912d36120d2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlazaEntryRouter
+  uiObjectsToHide:
+  - {fileID: 2062688319}
+  - {fileID: 2021355318}
+  characterSelectSpot: {fileID: 7793848004650692380}
+  characterSelectInteractable: {fileID: 1978636769}
 --- !u!1 &1743448040
 GameObject:
   m_ObjectHideFlags: 0

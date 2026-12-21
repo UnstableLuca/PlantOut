@@ -46,6 +46,13 @@ public class PauseController : MonoBehaviour
 
     private void OnEnable()
     {
+        if (PlazaEntryRequest.PendingDestination != PlazaEntryDestination.None)
+        {
+            ResetToHiddenState();
+            gameObject.SetActive(false);
+            return;
+        }
+
         if (PlazaManager.Instance != null && PlazaManager.Instance.CurrentState == GameState.MainMenu)
         {
             ShowMenu();
