@@ -8121,10 +8121,10 @@ MonoBehaviour:
   settingsMenu: {fileID: 912096274}
   pauseKey: 60
   gamepad: 1
-  primerSeleccionado: {fileID: 0}
-  volverAjustes: {fileID: 0}
-  seleccionpersonajes: 
-  plazaScene: 
+  primerSeleccionado: {fileID: 1177967661}
+  volverAjustes: {fileID: 888627463}
+  seleccionpersonajes: PlazaScene
+  plazaScene: PlazaScene
 --- !u!1 &184653272
 GameObject:
   m_ObjectHideFlags: 0
