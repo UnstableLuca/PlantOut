@@ -13,6 +13,9 @@ public class SkillController : MonoBehaviour
 
     public virtual bool SuperArmor => false;
 
+    /// <summary>true = los golpes no hacen nada: ni dano, ni puntos, ni cortes (ultimate de Belladona).</summary>
+    public virtual bool Invulnerable => false;
+
     public virtual bool AllowsBarGain => true;
     public virtual Transform BugCatchPoint => null;
 
@@ -25,6 +28,9 @@ public class SkillController : MonoBehaviour
     public virtual void OnChannelInterrupted() { }
 
     public virtual float ModifyAttackDamage(AttackKind kind, float baseDamage) => baseDamage;
+
+    /// <summary>Dano que recibe esta planta, despues de bloqueo o parry (proteccion de Peasum).</summary>
+    public virtual float ModifyIncomingDamage(in HitData hit, float damage) => damage;
 
     public virtual void ResetState() { }
 }

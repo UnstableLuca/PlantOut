@@ -441,6 +441,8 @@ public class Fighter : MonoBehaviour, IFighter
 
     public BlockResult ReceiveHit(in HitData hit)
     {
+        if (skillController != null && skillController.Invulnerable) return BlockResult.Ignored;
+
         BlockResult result = BlockResult.None;
         float finalDamage = hit.Damage;
 
@@ -471,6 +473,8 @@ public class Fighter : MonoBehaviour, IFighter
                 AddBar(reward);
             }
         }
+
+        if (skillController != null) finalDamage = skillController.ModifyIncomingDamage(hit, finalDamage);
 
         // Notificar a ScoreSystem
         HitReceived?.Invoke(new HitReport(hit.Source, this, finalDamage, result, false, hit.Kind, hit.IsSkill));

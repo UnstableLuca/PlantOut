@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30285bb083bff37449956b735ab10a02, type: 3}
+  m_Name: Peasum
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterUI
+  backgroundColor: {r: 0.4, g: 0.75, b: 0.25, a: 1}
+  plantName: Peasum
+  characterPrefab: {fileID: 6775382476041070004, guid: 08f99f7b8e3e8ce4c8b4c638066c33c2, type: 3}
+  image: {fileID: 21300000, guid: 4b0ea008a90a12d43b1e0b0cd437197e, type: 3}
+  hitWords: []
+  hitWordPosition: {x: -800, y: 15}
+  hitWordSize: {x: 100, y: 100}
+  victoryOffset: {x: 0, y: 0, z: 0}
+  victoryScale: 1
+  victoryRotation: {x: 0, y: 0, z: 0}

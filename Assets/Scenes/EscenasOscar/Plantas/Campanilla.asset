@@ -32,5 +32,5 @@ MonoBehaviour:
     - {fileID: -725581648, guid: 069a00c4a21d8654bbe27600f3ba7103, type: 3}
     - {fileID: -1428079781, guid: 069a00c4a21d8654bbe27600f3ba7103, type: 3}
     - {fileID: -666183619, guid: 069a00c4a21d8654bbe27600f3ba7103, type: 3}
-  plantPrefab: {fileID: 919132149155446097, guid: b425ef3928e42fa4ca701aa1417056df, type: 3}
+  plantPrefab: {fileID: 622711151829271029, guid: cd35b7bc9d3c1b44da0aa471bcd62255, type: 3}
   disponible: 1

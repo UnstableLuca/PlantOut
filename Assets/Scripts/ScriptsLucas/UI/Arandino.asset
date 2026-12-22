@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30285bb083bff37449956b735ab10a02, type: 3}
+  m_Name: Arandino
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterUI
+  backgroundColor: {r: 0.2, g: 0.3, b: 0.85, a: 1}
+  plantName: Arandino
+  characterPrefab: {fileID: 6478643309176538959, guid: f5d63edcd409f354fbf221746fd1cc9b, type: 3}
+  image: {fileID: 21300000, guid: 924ebd211dceadf4595f5b86c209dc9b, type: 3}
+  hitWords: []
+  hitWordPosition: {x: -800, y: 15}
+  hitWordSize: {x: 100, y: 100}
+  victoryOffset: {x: 0, y: 0, z: 0}
+  victoryScale: 1
+  victoryRotation: {x: 0, y: 0, z: 0}
