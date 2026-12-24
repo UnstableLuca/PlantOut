@@ -61610,7 +61610,7 @@ MonoBehaviour:
   tiempoBlendCamara: 1.5
   interactableReference: {fileID: 3383245366038308773}
   canvasSalirEstanteria: {fileID: 0}
-  permitirAbrirLibros: 0
+  permitirAbrirLibros: 1
   candadoLibroUI: {fileID: 0}
   triggerAbrir: Abrir
   triggerCerrar: Cerrar

@@ -43590,7 +43590,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c9de702fe9e47d24788315f3edb9ac26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SkillBarUI
-  character: {fileID: 0}
+  character: {fileID: 11400000, guid: d8e8be838ef22b145b09a771dd5177bc, type: 2}
   fighter: {fileID: 0}
   segments: []
   chargingColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
@@ -45450,7 +45450,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c9de702fe9e47d24788315f3edb9ac26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SkillBarUI
-  character: {fileID: 0}
+  character: {fileID: 11400000, guid: 2fe730659e9dbae4ca286575ad028d62, type: 2}
   fighter: {fileID: 0}
   segments: []
   chargingColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
@@ -66659,7 +66659,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c9de702fe9e47d24788315f3edb9ac26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SkillBarUI
-  character: {fileID: 0}
+  character: {fileID: 11400000, guid: 79005a3908a4a9c40baf0c19072a0358, type: 2}
   fighter: {fileID: 0}
   segments: []
   chargingColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
@@ -78938,7 +78938,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c9de702fe9e47d24788315f3edb9ac26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SkillBarUI
-  character: {fileID: 0}
+  character: {fileID: 11400000, guid: 2fe730659e9dbae4ca286575ad028d62, type: 2}
   fighter: {fileID: 0}
   segments: []
   chargingColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
@@ -93343,7 +93343,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c9de702fe9e47d24788315f3edb9ac26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SkillBarUI
-  character: {fileID: 0}
+  character: {fileID: 11400000, guid: 79005a3908a4a9c40baf0c19072a0358, type: 2}
   fighter: {fileID: 0}
   segments: []
   chargingColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
@@ -98540,7 +98540,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c9de702fe9e47d24788315f3edb9ac26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SkillBarUI
-  character: {fileID: 0}
+  character: {fileID: 11400000, guid: d8e8be838ef22b145b09a771dd5177bc, type: 2}
   fighter: {fileID: 0}
   segments: []
   chargingColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}

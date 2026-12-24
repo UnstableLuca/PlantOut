@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30285bb083bff37449956b735ab10a02, type: 3}
   m_Name: Belladona
   m_EditorClassIdentifier: Assembly-CSharp::CharacterUI
-  backgroundColor: {r: 0.55, g: 0.25, b: 0.75, a: 1}
+  backgroundColor: {r: 0.7490196, g: 0.2509804, b: 0.61048025, a: 1}
   plantName: Belladona
   characterPrefab: {fileID: 622711151829271029, guid: cd35b7bc9d3c1b44da0aa471bcd62255, type: 3}
   image: {fileID: 21300000, guid: 005d70972f53d344488d3627a3654a06, type: 3}
