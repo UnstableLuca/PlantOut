@@ -91,7 +91,7 @@ public class DialogueManager : MonoBehaviour
     {
         HideUIImmediate();
 
-        if (activeDialogueCamera != null) activeDialogueCamera.Priority = 40;
+        if (activeDialogueCamera != null) activeDialogueCamera.Priority = 3;
 
         yield return new WaitForEndOfFrame();
 
@@ -202,7 +202,7 @@ public class DialogueManager : MonoBehaviour
 
         HideUIImmediate();
 
-        if(activeDialogueCamera != null) activeDialogueCamera.Priority = 10;
+        if(activeDialogueCamera != null) activeDialogueCamera.Priority = 0;
 
         isDialogueActive = false;
 

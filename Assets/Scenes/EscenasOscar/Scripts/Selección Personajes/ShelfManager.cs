@@ -133,6 +133,19 @@ public class ShelfManager : MonoBehaviour
     [HideInInspector] public GameObject prefabSeleccionadoJ1;
     [HideInInspector] public GameObject prefabSeleccionadoJ2;
 
+    private InputActions inputActions;
+    private bool inputAxisBusy = false;
+
+    private void Awake()
+    {
+        inputActions = new InputActions();
+    }
+
+    private void OnDisable()
+    {
+        if (inputActions != null) inputActions.UI.Disable();
+    }
+
     public void ToggleModoMando()
     {
         forzarModoMando = !forzarModoMando;
@@ -195,6 +208,8 @@ public class ShelfManager : MonoBehaviour
         if (sistemaIniciado) return;
         sistemaIniciado = true;
 
+        inputActions.UI.Cancel.performed += OnCancelPressed;
+
         if (objetoPapelJugador1 != null) objetoPapelJugador1.SetActive(true);
         if (objetoPapelJugador2 != null) objetoPapelJugador2.SetActive(false);
 
@@ -211,9 +226,12 @@ public class ShelfManager : MonoBehaviour
 
         UpdateUIAndStates();
 
-        if (vcamBalda != null) vcamBalda.Priority = 20;
+        if (vcamBalda != null) vcamBalda.Priority = 3;
 
         StartCoroutine(EstablecerFocoInicialJ1());
+
+        inputActions.UI.Enable();
+
     }
 
     private IEnumerator EstablecerFocoInicialJ1()
@@ -312,40 +330,21 @@ public class ShelfManager : MonoBehaviour
 
         if (enPantallaVS || enTransicion || turnoJugador > 2) return;
 
-        bool inputSiguiente = false;
-        bool inputAnterior = false;
+        Vector2 nav = inputActions.UI.Navigate.ReadValue<Vector2>();
 
-        if (Keyboard.current != null)
-        {
-            if (Keyboard.current.downArrowKey.wasPressedThisFrame || Keyboard.current.rightArrowKey.wasPressedThisFrame)
-            {
-                inputSiguiente = true;
-            }
-            if (Keyboard.current.upArrowKey.wasPressedThisFrame || Keyboard.current.leftArrowKey.wasPressedThisFrame)
-            {
-                inputAnterior = true;
-            }
-        }
+        bool quiereSiguiente = nav.x > 0.5f;
+        bool quiereAnterior = nav.x < -0.5f;
 
-        if (Gamepad.current != null)
-        {
-            if (Gamepad.current.dpad.down.wasPressedThisFrame || Gamepad.current.dpad.right.wasPressedThisFrame)
-            {
-                inputSiguiente = true;
-            }
-            if (Gamepad.current.dpad.up.wasPressedThisFrame || Gamepad.current.dpad.left.wasPressedThisFrame)
-            {
-                inputAnterior = true;
-            }
-        }
 
-        if (inputSiguiente)
+        if (!quiereSiguiente && !quiereAnterior)
         {
-            NextPlant();
+            inputAxisBusy = false;
         }
-        else if (inputAnterior)
+        else if (!inputAxisBusy)
         {
-            PreviousPlant();
+            inputAxisBusy = true;
+            if (quiereSiguiente) NextPlant();
+            else if (quiereAnterior) PreviousPlant();
         }
 
         UpdateShelfPositions();
@@ -590,7 +589,7 @@ public class ShelfManager : MonoBehaviour
         yield return new WaitForSeconds(0.1f);
 
         if (vcamBalda != null) vcamBalda.Priority = 0;
-        if (vcamMesa != null) vcamMesa.Priority = 20;
+        if (vcamMesa != null) vcamMesa.Priority = 3;
 
         yield return new WaitForSeconds(tiempoBlendCamara);
 
@@ -648,7 +647,7 @@ public class ShelfManager : MonoBehaviour
         if (panelPantallaVS != null) panelPantallaVS.SetActive(false);
 
         if (vcamMesa != null) vcamMesa.Priority = 0;
-        if (vcamBalda != null) vcamBalda.Priority = 20;
+        if (vcamBalda != null) vcamBalda.Priority = 3;
 
         yield return new WaitForSeconds(tiempoBlendCamara);
 
@@ -727,6 +726,7 @@ public class ShelfManager : MonoBehaviour
 
     public void SalirDeLaEstanteria()
     {
+        if (enTransicion || !sistemaIniciado) return;
         StartCoroutine(SecuenciaSalirDeEstanteria());
     }
 
@@ -763,6 +763,13 @@ public class ShelfManager : MonoBehaviour
         yield return new WaitForSeconds(tiempoBlendCamara);
 
         sistemaIniciado = false;
+
+        if (inputActions != null)
+        {
+            inputActions.UI.Cancel.performed -= OnCancelPressed;
+            inputActions.UI.Disable();
+        }
+
         turnoJugador = 1;
         currentIndex = 0;
         seleccionJugador1 = -1;
@@ -780,4 +787,18 @@ public class ShelfManager : MonoBehaviour
             interactableReference.NotifyInteractionEnded();
         }
     }
+
+    private void OnCancelPressed(InputAction.CallbackContext context)
+    {
+        if (!sistemaIniciado || enTransicion) return;
+
+        if (turnoJugador == 2 && !estaDescartando)
+        {
+            RegresarAJugador1();
+            return;
+        }
+
+        SalirDeLaEstanteria();
+    }
+
 }

@@ -42,7 +42,7 @@ public class DollyTransitionController : MonoBehaviour
 
         yield return new WaitForSeconds(waitTime);
 
-        vcamDolly.Priority = 25;
+        vcamDolly.Priority = 3;
 
         float elapsed = 0f;
 
@@ -64,10 +64,10 @@ public class DollyTransitionController : MonoBehaviour
         }
         else if (vcamPause != null)
         {
-            vcamPause.Priority = 30;
+            vcamPause.Priority = 2;
         }
 
-        vcamDolly.Priority = 10;
+        vcamDolly.Priority = 0;
     }
 
     private void UpdateAndSmoothSpline()

@@ -80,14 +80,14 @@ public class PlazaManager : MonoBehaviour
     {
         CurrentState = newState;
 
-        if (vcamSplash) vcamSplash.Priority = 10;
-        if (vcamPause) vcamPause.Priority = 10;
-        if (vcamPlaza) vcamPause.Priority = 10;
+        if (vcamSplash) vcamSplash.Priority = 0;
+        if (vcamPause) vcamPause.Priority = 0;
+        if (vcamPlaza) vcamPause.Priority = 0;
 
         switch (newState)
         {
             case GameState.Splash:
-                if (vcamSplash) vcamSplash.Priority = 25;
+                if (vcamSplash) vcamSplash.Priority = 3;
 
                 splashUI.SetActive(true);
 
@@ -95,7 +95,7 @@ public class PlazaManager : MonoBehaviour
                 break;
 
             case GameState.MainMenu:
-                if (vcamPause) vcamPause.Priority = 25;
+                if (vcamPause) vcamPause.Priority = 3;
 
                 if (playerMovement) playerMovement.DisableMovement();
 
@@ -103,7 +103,7 @@ public class PlazaManager : MonoBehaviour
                 break;
 
             case GameState.PlazaGameplay:
-                if (vcamPlaza) vcamPlaza.Priority = 25;
+                if (vcamPlaza) vcamPlaza.Priority = 3;
 
                 if (playerMovement) playerMovement.EnableMovement();
                 break;
@@ -112,13 +112,24 @@ public class PlazaManager : MonoBehaviour
 
     public void SetCustomCamera(CinemachineCamera targetCamera)
     {
-        if (vcamSplash) vcamSplash.Priority = 10;
-        if (vcamPause) vcamPause.Priority = 10;
-        if (vcamPlaza) vcamPlaza.Priority = 10;
+        if (vcamSplash) vcamSplash.Priority = 1;
+        if (vcamPause) vcamPause.Priority = 1;
+        if (vcamPlaza) vcamPlaza.Priority = 1;
 
         if (targetCamera != null)
         {
-            targetCamera.Priority = 25;
+            targetCamera.Priority = 3;
         }
     }
+
+    public void DisablePlazaInput()
+    {
+        if (inputActions != null) inputActions.Plaza.Disable();
+    }
+
+    public void EnablePlazaInput()
+    {
+        if (inputActions != null) inputActions.Plaza.Enable();
+    }
+
 }

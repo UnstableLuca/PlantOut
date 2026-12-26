@@ -30,8 +30,8 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private CinemachineCamera camShoulder;
     [SerializeField] private CinemachineCamera camFreeThirdPerson;
 
-    [SerializeField] private int activePriority = 20;
-    [SerializeField] private int inactivePriority = 10;
+    [SerializeField] private int activePriority = 2;
+    [SerializeField] private int inactivePriority = 0;
 
     [Header("Movimiento del Jugador")]
     [SerializeField] private float maxSpeed = 8.0f;

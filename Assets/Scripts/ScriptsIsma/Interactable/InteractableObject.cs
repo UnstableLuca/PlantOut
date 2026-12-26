@@ -26,9 +26,9 @@ public class InteractableObject : MonoBehaviour
 
     private static readonly List<InteractableObject> all = new List<InteractableObject>();
     private static InteractableObject currentTarget;   
-    private static bool anyInteracting;                // bloqueo del resto
+    private static bool anyInteracting;
     private static int lastEvaluatedFrame = -1;
-    private const float SwitchHysteresis = 0.5f;       // evitar paerpadeo
+    private const float SwitchHysteresis = 0.5f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -83,6 +83,7 @@ public class InteractableObject : MonoBehaviour
         {
             isInteracting = false;
             anyInteracting = false;
+            if (PlazaManager.Instance != null) PlazaManager.Instance.EnablePlazaInput();
         }
     }
 
@@ -99,6 +100,9 @@ public class InteractableObject : MonoBehaviour
     {
         isInteracting = true;
         anyInteracting = true;
+
+        if (PlazaManager.Instance != null) PlazaManager.Instance.DisablePlazaInput();
+        inputActions.Plaza.Disable();
 
         if (outline != null) outline.enabled = false;
 
@@ -140,7 +144,10 @@ public class InteractableObject : MonoBehaviour
         }
 
         isInteracting = false;
-        anyInteracting = false; 
+        anyInteracting = false;
+
+        if (PlazaManager.Instance != null) PlazaManager.Instance.EnablePlazaInput();
+        inputActions.Plaza.Enable();
     }
 
     private IEnumerator FadePlayerRoutine(float startAlpha, float targetAlpha)

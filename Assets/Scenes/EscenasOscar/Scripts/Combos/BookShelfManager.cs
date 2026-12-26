@@ -73,7 +73,28 @@ public class BookShelfManager : MonoBehaviour
 
     private bool estadoMandoAnterior;
 
+    private InputActions inputActions;
+    private bool inputAxisBusy = false;
+
     public bool UsarMandoActual => forzarModoMando || Gamepad.current != null;
+
+    private void Awake()
+    {
+        inputActions = new InputActions();
+    }
+
+    private void OnDisable()
+    {
+        if (inputActions != null)
+        {
+            if (inputActions != null)
+            {
+                inputActions.UI.Cancel.performed -= OnCancelPressed;
+                inputActions.UI.Submit.performed -= OnSubmitPressed;
+                inputActions.UI.Disable();
+            }
+        }
+    }
 
     private void Start()
     {
@@ -125,8 +146,12 @@ public class BookShelfManager : MonoBehaviour
         if (sistemaIniciado) return;
         sistemaIniciado = true;
 
-        if (vcamLibros != null) vcamLibros.Priority = 20;
+        if (vcamLibros != null) vcamLibros.Priority = 3;
         if (canvasSalirEstanteria != null) canvasSalirEstanteria.SetActive(true);
+
+        inputActions.UI.Enable();
+        inputActions.UI.Cancel.performed += OnCancelPressed;
+        inputActions.UI.Submit.performed += OnSubmitPressed;
 
         ForcedInstantPosition();
     }
@@ -177,6 +202,14 @@ public class BookShelfManager : MonoBehaviour
         enTransicionPagina = false;
         currentIndex = 0;
         sistemaIniciado = false;
+
+        if (inputActions != null)
+        {
+            inputActions.UI.Cancel.performed -= OnCancelPressed;
+            inputActions.UI.Submit.performed -= OnSubmitPressed;
+            inputActions.UI.Disable();
+        }
+
         enTransicion = false;
 
         ForcedInstantPosition();
@@ -205,81 +238,46 @@ public class BookShelfManager : MonoBehaviour
 
     private void ProcesarControlesBalda()
     {
-        bool siguiente = false;
-        bool anterior = false;
-        bool arriba = false;
-        bool abajo = false;
-        bool confirmar = false;
-        bool volver = false;
+        Vector2 nav = inputActions.UI.Navigate.ReadValue<Vector2>();
 
-        if (Keyboard.current != null)
+        if (Mathf.Abs(nav.x) < 0.5f && Mathf.Abs(nav.y) < 0.5f)
         {
-            Keyboard teclado = Keyboard.current;
-            siguiente = teclado.dKey.wasPressedThisFrame || teclado.rightArrowKey.wasPressedThisFrame;
-            anterior = teclado.aKey.wasPressedThisFrame || teclado.leftArrowKey.wasPressedThisFrame;
-            arriba = teclado.wKey.wasPressedThisFrame || teclado.upArrowKey.wasPressedThisFrame;
-            abajo = teclado.sKey.wasPressedThisFrame || teclado.downArrowKey.wasPressedThisFrame;
-            confirmar = teclado[teclaConfirmarYAbir].wasPressedThisFrame;
-            volver = teclado[teclaVolverOCerrar].wasPressedThisFrame;
+            inputAxisBusy = false;
         }
-
-        if (Gamepad.current != null)
+        else if (!inputAxisBusy)
         {
-            Gamepad mando = Gamepad.current;
-            siguiente = mando.dpad.right.wasPressedThisFrame || siguiente;
-            anterior = mando.dpad.left.wasPressedThisFrame || anterior;
-            arriba = mando.dpad.up.wasPressedThisFrame || arriba;
-            abajo = mando.dpad.down.wasPressedThisFrame || abajo;
-            confirmar = mando.buttonSouth.wasPressedThisFrame || confirmar;
-            volver = mando.buttonEast.wasPressedThisFrame || volver;
-        }
+            inputAxisBusy = true;
 
-        if (siguiente)
-            NextBook();
-        else if (anterior)
-            PreviousBook();
-        else if (arriba)
-            NavegarVertical(1);
-        else if (abajo)
-            NavegarVertical(-1);
-        else if (confirmar)
-            StartCoroutine(SecuenciaMoverYAbrirEnMesa());
-        else if (volver)
-            SalirDeLaEstanteriaLibros();
+            if (nav.x > 0.5f) NextBook();
+            else if (nav.x < -0.5f) PreviousBook();
+            else if (nav.y > 0.5f) NavegarVertical(1);
+            else if (nav.y < -0.5f) NavegarVertical(-1);
+        }
     }
 
     private void ProcesarControlesMesa()
     {
-        if (enTransicionPagina) return;
+        if (enTransicionPagina || !libroAbierto) return;
 
-        bool volver = false;
+        /* Usando UI.Navigate (izquierda/derecha, A/D, joystick, D-Pad)
+        Vector2 nav = inputActions.UI.Navigate.ReadValue<Vector2>();
 
-        if (Keyboard.current != null)
-            volver = Keyboard.current[teclaVolverOCerrar].wasPressedThisFrame;
-
-        if (Gamepad.current != null)
+        if (Mathf.Abs(nav.x) < 0.5f)
         {
-            Gamepad mando = Gamepad.current;
-
-            if (libroAbierto)
-            {
-                if (mando.rightShoulder.wasPressedThisFrame) IntentarAvanzarPaginaDesdeUI();
-                else if (mando.leftShoulder.wasPressedThisFrame) IntentarRetrocederPaginaDesdeUI();
-            }
-
-            volver = mando.buttonEast.wasPressedThisFrame || volver;
+            inputEjeOcupado = false;
+        }
+        else if (!inputEjeOcupado)
+        {
+            inputEjeOcupado = true;
+            if (nav.x > 0.5f) IntentarAvanzarPaginaDesdeUI();
+            else if (nav.x < -0.5f) IntentarRetrocederPaginaDesdeUI();
         }
 
-        if (volver && !enTransicionPagina)
-        {
-            if (libroAbierto)
-                StartCoroutine(SecuenciaCerrarYRegresarABalda());
-            else
-                StartCoroutine(SecuenciaRegresarABaldaDirecto());
-        }
+        */// LB/RB, Q/E
+        if (inputActions.UI.NextPage.WasPressedThisFrame()) IntentarAvanzarPaginaDesdeUI();
+        else if (inputActions.UI.PrevPage.WasPressedThisFrame()) IntentarRetrocederPaginaDesdeUI();
     }
 
-    
 
     public void IntentarAvanzarPaginaDesdeUI()
     {
@@ -728,5 +726,28 @@ public class BookShelfManager : MonoBehaviour
                currentIndex >= 0 &&
                currentIndex < bookObjectsInScene.Length &&
                bookObjectsInScene[currentIndex] != null;
+    }
+
+    private void OnSubmitPressed(InputAction.CallbackContext context)
+    {
+        if (!sistemaIniciado || enTransicion || enMesa) return;
+        StartCoroutine(SecuenciaMoverYAbrirEnMesa());
+    }
+
+    private void OnCancelPressed(InputAction.CallbackContext context)
+    {
+        if (!sistemaIniciado || enTransicion || enTransicionPagina) return;
+
+        if (enMesa)
+        {
+            if (libroAbierto)
+                StartCoroutine(SecuenciaCerrarYRegresarABalda());
+            else
+                StartCoroutine(SecuenciaRegresarABaldaDirecto());
+        }
+        else
+        {
+            SalirDeLaEstanteriaLibros();
+        }
     }
 }
