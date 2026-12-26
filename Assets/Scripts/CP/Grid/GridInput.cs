@@ -6,7 +6,7 @@ using UnityEngine.EventSystems;
 public class GridInput : MonoBehaviour
 {
     [SerializeField] private Camera sceneCamera;
-    [SerializeField] private LayerMask placementLayermask;
+    [SerializeField] private float groundHeight = 0f; // Altura Y de tu suelo
 
     public event Action OnClicked;
     public event Action OnExit;
@@ -16,28 +16,26 @@ public class GridInput : MonoBehaviour
     private void Update()
     {
         if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
-        {
             OnClicked?.Invoke();
-        }
 
         if ((Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
             (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame))
-        {
             OnExit?.Invoke();
-        }
     }
 
     public Vector3 GetSelectedPosition()
     {
-        if (Mouse.current == null) return lastPosition;
+        if (Mouse.current == null || sceneCamera == null) return lastPosition;
 
         Vector2 mouseScreenPos = Mouse.current.position.ReadValue();
-        Vector3 mousePos = new Vector3(mouseScreenPos.x, mouseScreenPos.y, sceneCamera.nearClipPlane);
+        Ray ray = sceneCamera.ScreenPointToRay(mouseScreenPos);
 
-        Ray ray = sceneCamera.ScreenPointToRay(mousePos);
-        if (Physics.Raycast(ray, out RaycastHit hit, 100f, placementLayermask))
+        // Plano matemático invisible a la altura del suelo: el ratón SIEMPRE se mueve fluido
+        Plane groundPlane = new Plane(Vector3.up, new Vector3(0f, groundHeight, 0f));
+
+        if (groundPlane.Raycast(ray, out float enter))
         {
-            lastPosition = hit.point;
+            lastPosition = ray.GetPoint(enter);
         }
 
         return lastPosition;
