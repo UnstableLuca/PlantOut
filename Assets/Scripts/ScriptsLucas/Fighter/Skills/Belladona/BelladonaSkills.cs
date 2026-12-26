@@ -100,6 +100,9 @@ public class BelladonaSkills : SkillController
 
     public override bool SuperArmor => IsUltimate;
     public override bool Invulnerable => IsUltimate;
+
+    // Todo lo que hace con la habilidad va a ritmo: una pulsacion retrasada contaria como fallo
+    public override bool BuffersSkillPress => false;
     #endregion
 
     #region Awake
@@ -144,6 +147,9 @@ public class BelladonaSkills : SkillController
             ShootBall(Mathf.Abs(rhythm.Now - rhythm.TimeOfBeat(ballBeat)) <= hitWindow);
             return true;
         }
+
+        // Soltar la bola no va a ritmo: si aun no puede actuar, que lo guarde el buffer del Fighter
+        if (rangedNeedsSecondPress && phase == Phase.Idle && !fighter.CanAct) return false;
 
         if (phase != Phase.Idle || !fighter.BeginChannel()) return true;
 

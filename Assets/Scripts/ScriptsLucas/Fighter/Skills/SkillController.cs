@@ -19,6 +19,9 @@ public class SkillController : MonoBehaviour
     public virtual bool AllowsBarGain => true;
     public virtual Transform BugCatchPoint => null;
 
+    /// <summary>false = pulsar la habilidad sin poder actuar no se guarda en el buffer (p. ej. lo que va a ritmo).</summary>
+    public virtual bool BuffersSkillPress => true;
+
     public virtual void OnSkillPressed() { }
     public virtual void OnSkillReleased() { }
 

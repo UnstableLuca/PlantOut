@@ -127,6 +127,9 @@ public class MaxilonSkills : SkillController
     #endregion
 
     #region Input
+    // En modo caza la pulsacion ya cuenta para salir del modo
+    public override bool BuffersSkillPress => !hunting;
+
     public override void OnSkillPressed()
     {
         if (fighter == null) return;

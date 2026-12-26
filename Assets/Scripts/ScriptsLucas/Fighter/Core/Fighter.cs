@@ -21,6 +21,9 @@ public class Fighter : MonoBehaviour, IFighter
     [Header("Barra de energía")]
     [SerializeField, Min(1)] int maxSkillUses = 5;
     [SerializeField, Range(0f, 5f)] float skillBar = 0f;
+    [Header("Buffer de entrada")]
+    [Tooltip("Segundos que se guarda una pulsacion hecha antes de poder actuar (melee, rango o habilidad). 0 = sin buffer")]
+    [SerializeField, Range(0f, 0.5f)] float inputBufferTime = 0.15f;
     [Header("Animacion de golpe")]
     [Tooltip("Tiempo minimo entre dos animaciones de golpe (evita que los ticks de una ulti la reinicien cada 0,1 s)")]
     [SerializeField, Min(0f)] float hitAnimCooldown = 0.3f;
@@ -40,6 +43,12 @@ public class Fighter : MonoBehaviour, IFighter
     // Estado interno
     private FighterState state = FighterState.Idle;
     private bool inputEnabled = true;
+
+    // Buffer de entrada: solo se guarda la ultima pulsacion
+    private enum BufferedInput { None, Melee, Ranged, Skill }
+    private BufferedInput bufferedInput;
+    private float bufferedUntil;
+    private bool bufferedSkillReleased;
 
     // Bloqueo y Parry
     private bool blockHeld = false;
@@ -148,6 +157,8 @@ public class Fighter : MonoBehaviour, IFighter
         {
             UpdateSwarm(dt);
         }
+
+        UpdateInputBuffer();
     }
 #endregion
 
@@ -212,7 +223,11 @@ public class Fighter : MonoBehaviour, IFighter
         if (chosen == null) return;
 
         ActionContext ctx = new ActionContext(this, Time.timeAsDouble);
-        if (!chosen.CanExecute(ctx)) return;
+        if (!chosen.CanExecute(ctx))
+        {
+            BufferInput(kind == AttackKind.Melee ? BufferedInput.Melee : BufferedInput.Ranged);
+            return;
+        }
 
         StartAction(chosen, ctx);
     }
@@ -243,13 +258,54 @@ public class Fighter : MonoBehaviour, IFighter
     public void RequestSkillPress()
     {
         if (!inputEnabled) return;
-        skillController?.OnSkillPressed();
+        if (skillController == null) return;
+
+        bool couldAct = CanAct;
+        bool bufferable = skillController.BuffersSkillPress;
+        skillController.OnSkillPressed();
+        if (!couldAct && bufferable) BufferInput(BufferedInput.Skill);
     }
 
     public void RequestSkillRelease()
     {
         if (!inputEnabled) return;
+        if (bufferedInput == BufferedInput.Skill) bufferedSkillReleased = true;
         skillController?.OnSkillReleased();
+    }
+
+    private void BufferInput(BufferedInput input)
+    {
+        if (inputBufferTime <= 0f || Time.timeScale <= 0f || state == FighterState.Stunned) return;
+
+        bufferedInput = input;
+        bufferedUntil = Time.time + inputBufferTime;
+        bufferedSkillReleased = false;
+    }
+
+    private void UpdateInputBuffer()
+    {
+        if (bufferedInput == BufferedInput.None) return;
+
+        if (!inputEnabled || Time.timeScale <= 0f || Time.time > bufferedUntil)
+        {
+            bufferedInput = BufferedInput.None;
+            return;
+        }
+
+        if (!CanAct) return;
+
+        BufferedInput input = bufferedInput;
+        bufferedInput = BufferedInput.None;
+
+        if (input != BufferedInput.Skill)
+        {
+            RequestAttack(input == BufferedInput.Melee ? AttackKind.Melee : AttackKind.Ranged);
+            return;
+        }
+
+        // Si ya se solto la tecla cuenta como toque; si sigue pulsada, empieza a mantener desde ahora
+        RequestSkillPress();
+        if (bufferedSkillReleased) RequestSkillRelease();
     }
     #endregion
 
@@ -530,6 +586,7 @@ public class Fighter : MonoBehaviour, IFighter
         else if (state == FighterState.Channeling) skillController?.OnChannelInterrupted();
 
         state = FighterState.Stunned;
+        bufferedInput = BufferedInput.None;
         float newStun = Mathf.Max(stunTimer, duration);
         if (newStun > stunTimer) stunDuration = newStun;
         stunTimer = newStun;
@@ -635,6 +692,7 @@ public class Fighter : MonoBehaviour, IFighter
         actionSpeed = 1f;
 
         blockHeld = false;
+        bufferedInput = BufferedInput.None;
         EndBlock();
         state = FighterState.Idle;
         if (CharacterAnimator != null) CharacterAnimator.SetBool("Stunned", false);

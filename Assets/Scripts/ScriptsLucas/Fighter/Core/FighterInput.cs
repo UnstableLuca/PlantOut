@@ -20,6 +20,8 @@ public class FighterInput : MonoBehaviour
     [SerializeField] bool useGamepad = true;
     [Tooltip("-1 = cualquier mando. 0 = primer mando conectado, 1 = el segundo... Con dos jugadores usa 0 y 1.")]
     [SerializeField] int gamepadIndex = -1;
+    [Tooltip("A la derecha, cambia los botones de melee y rango para que el melee mire al rival")]
+    [SerializeField] bool mirrorGamepadOnRight = true;
 
     private Fighter fighter;
     private InputActions inputActions;
@@ -163,8 +165,16 @@ public class FighterInput : MonoBehaviour
         return false;
     }
 
-    void OnMelee(InputAction.CallbackContext ctx) { if (Accept(ctx)) fighter.RequestAttack(AttackKind.Melee); }
-    void OnRanged(InputAction.CallbackContext ctx) { if (Accept(ctx)) fighter.RequestAttack(AttackKind.Ranged); }
+    // En mando, el jugador de la derecha tiene melee y rango cambiados: el melee es siempre el boton
+    // que mira al rival, como en teclado (D y J)
+    private AttackKind KindFor(InputAction.CallbackContext ctx, AttackKind kind)
+    {
+        if (!mirrorGamepadOnRight || fighter.isLeftPlayer || !(ctx.control.device is Gamepad)) return kind;
+        return kind == AttackKind.Melee ? AttackKind.Ranged : AttackKind.Melee;
+    }
+
+    void OnMelee(InputAction.CallbackContext ctx) { if (Accept(ctx)) fighter.RequestAttack(KindFor(ctx, AttackKind.Melee)); }
+    void OnRanged(InputAction.CallbackContext ctx) { if (Accept(ctx)) fighter.RequestAttack(KindFor(ctx, AttackKind.Ranged)); }
     void OnBlockPressed(InputAction.CallbackContext ctx) { if (Accept(ctx)) fighter.RequestBlockPress(); }
     void OnBlockReleased(InputAction.CallbackContext ctx) { if (Accept(ctx)) fighter.RequestBlockRelease(); }
     void OnSkillPressed(InputAction.CallbackContext ctx) { if (Accept(ctx)) fighter.RequestSkillPress(); }
