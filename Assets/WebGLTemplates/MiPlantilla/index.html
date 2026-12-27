@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Unity Web Player | {{{ PRODUCT_NAME }}}</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="stylesheet" href="TemplateData/style.css">
+#if SHOW_DIAGNOSTICS
+    <link rel="stylesheet" href="<<<TemplateData/diagnostics.css>>>">
+    <script src="<<<TemplateData/diagnostics.js>>>"></script>
+#endif
+#if DEVELOPMENT_PLAYER
+  <script src="<<<TemplateData/profiler.js>>>"></script>
+#endif
+  </head>
+  <body>
+    <div id="unity-container" class="unity-desktop">
+      <div id="unity-fullscreen-container">
+        <canvas id="unity-canvas" width="{{{ WIDTH }}}" height="{{{ HEIGHT }}}" tabindex="-1"></canvas>
+        <div id="unity-loading-container" style="display:block;">
+          <div id="unity-loading-bar" style="display:block;">
+            <div id="unity-logo"></div>
+            <div id="unity-progress-bar-empty">
+              <div id="unity-progress-bar-full"></div>
+            </div>
+            <div id="unity-loading-text" style="margin-top:10px; color:#fff; font-family:sans-serif; font-size:14px; text-align:center;">Cargando...</div>
+          </div>
+        </div>
+      </div>
+      <div id="unity-warning"> </div>
+      <div id="unity-footer">
+        <div id="unity-logo-title-footer"></div>
+        <div id="unity-fullscreen-button"></div>
+#if SHOW_DIAGNOSTICS
+        <img id="diagnostics-icon" src="TemplateData/webmemd-icon.png">
+#endif
+        <div id="unity-build-title">{{{ PRODUCT_NAME }}}</div>
+      </div>
+    </div>
+
+    <div id="webgpu-warning" style="display:none; max-width:520px; margin:40px auto; padding:24px; font-family:sans-serif; background:#1e1e1e; color:#fff; border-radius:10px; text-align:center;">
+      <h2>Aceleración por Hardware desactivada.</h2>
+      <p>Este juego requiere <strong>WebGPU</strong> y la <strong>aceleración por hardware</strong> activada en tu navegador.</p>
+      <p style="font-size:14px; color:#ccc;">
+        En Chrome, Edge o Brave, ve a <strong>Configuración &gt; Sistema</strong>, activa <em>"Usar aceleración gráfica cuando esté disponible"</em> y reinicia el navegador.
+      </p>
+    </div>
+
+    <script>
+      let canvas = document.querySelector("#unity-canvas");
+      let fullscreenContainer = document.querySelector("#unity-fullscreen-container");
+
+      function unityShowBanner(msg, type) {
+        var warningBanner = document.querySelector("#unity-warning");
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        else {
+          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
+      var config = {
+        arguments: [],
+#if PROGRESSIVE_ASSET_LOADING
+        primaryDataUrls: {{{ JSON.stringify(PRIMARY_DATA_FILES) }}},
+        secondaryDataUrls: {{{ JSON.stringify(SECONDARY_DATA_FILES) }}},
+#else
+        dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+#endif
+        frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_WASM
+        codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        fullscreenElementID: "unity-fullscreen-container",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        showBanner: unityShowBanner,
+      };
+
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        var meta = document.createElement('meta');
+        meta.name = 'viewport';
+        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
+        document.getElementsByTagName('head')[0].appendChild(meta);
+        document.querySelector("#unity-container").className = "unity-mobile";
+        canvas.className = "unity-mobile";
+#if SHOW_DIAGNOSTICS
+        let diagnostics_icon = document.getElementById("diagnostics-icon");
+        diagnostics_icon.style.position = "fixed";
+        diagnostics_icon.style.bottom = "10px";
+        diagnostics_icon.style.right = "0px";
+        canvas.after(diagnostics_icon);
+#endif
+      } else {
+        fullscreenContainer.style.width = "{{{ WIDTH }}}px";
+        fullscreenContainer.style.height = "{{{ HEIGHT }}}px";
+      }
+
+#if BACKGROUND_FILENAME
+      canvas.style.background = "url('" + buildUrl + "/{{{ BACKGROUND_FILENAME.replace(/'/g, '%27') }}}') center / cover";
+#endif
+
+      function mostrarAvisoWebGPU() {
+        document.querySelector("#unity-container").style.display = "none";
+        document.querySelector("#webgpu-warning").style.display = "block";
+      }
+
+      function iniciarUnity() {
+        const loadingContainer = document.querySelector("#unity-loading-container");
+        const loadingBar = document.querySelector("#unity-loading-bar");
+        const progressBarFull = document.querySelector("#unity-progress-bar-full");
+        const loadingText = document.querySelector("#unity-loading-text");
+
+        loadingContainer.style.display = "block";
+        loadingBar.style.display = "block";
+
+        var script = document.createElement("script");
+        script.src = loaderUrl;
+        script.onload = () => {
+          createUnityInstance(canvas, config, (progress) => {
+            if (progress < 1) {
+              loadingContainer.style.display = "block";
+              loadingBar.style.display = "block";
+              progressBarFull.style.width = 100 * progress + "%";
+              loadingText.textContent = "Cargando... " + Math.round(progress * 100) + "%";
+            } else {
+              loadingContainer.style.display = "none";
+            }
+          }).then((unityInstance) => {
+#if SHOW_DIAGNOSTICS
+            document.getElementById("diagnostics-icon").onclick = () => {
+              unityDiagnostics.openDiagnosticsDiv(unityInstance.GetMetricsInfo);
+            };
+#endif
+            document.querySelector("#unity-fullscreen-button").onclick = () => {
+              unityInstance.SetFullscreen(1);
+            };
+
+#if DEVELOPMENT_PLAYER
+            var profile = unityProfiler.createButton(unityInstance);
+            profile.style.marginLeft = '5px';
+            document.querySelector("#unity-build-title").appendChild(profile);
+
+            var quit = document.createElement("button");
+            quit.style = "margin-left: 5px; background-color: lightgray; border: none; padding: 5px; cursor: pointer";
+            quit.innerHTML = "Unload";
+            document.querySelector("#unity-build-title").appendChild(quit);
+            quit.onclick = () => {
+              unityInstance.Quit().then(() => {
+                unityProfiler.shutDown();
+                document.querySelector("#unity-container").remove();
+                canvas = null;
+                fullscreenContainer = null;
+                script.remove();
+                script = null;
+              });
+            };
+#endif
+          }).catch((message) => {
+            alert(message);
+          });
+        };
+
+        document.body.appendChild(script);
+      }
+
+      if (!navigator.gpu) {
+        mostrarAvisoWebGPU();
+      } else {
+        const timeout = new Promise((resolve) => setTimeout(() => resolve("timeout"), 2000));
+        Promise.race([navigator.gpu.requestAdapter(), timeout])
+          .then((adapter) => {
+            if (adapter === null) {
+              mostrarAvisoWebGPU();
+            } else {
+              iniciarUnity();
+            }
+          })
+          .catch(() => {
+            iniciarUnity();
+          });
+      }
+    </script>
+  </body>
+</html>
