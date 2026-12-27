@@ -3,7 +3,52 @@ guid: 80373dd571dd7de4eb6c91a9743309dd
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guisantes
+    second: {fileID: 2100000, guid: f819a86989fd45b4fb4a3c2609f13035, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Guisantes.001
+    second: {fileID: 2100000, guid: ac15d17054dad59418c6cd977f511042, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Hojas
+    second: {fileID: 2100000, guid: aac70803c98a8664f90fc2c22624b5bb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: TALLOS.001
+    second: {fileID: 2100000, guid: f504a05e4168f5b49ab4ca325dbc9ade, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Tubo_5.001
+    second: {fileID: 2100000, guid: 86c0deab14d18da4a9f92dc353daaed9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vainas
+    second: {fileID: 2100000, guid: b79b0a6a3b4f60b47b17dd3c5b4e233f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vainas Ojos
+    second: {fileID: 2100000, guid: aa44a98af6a76dd488599a28aa34b176, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: florecitas
+    second: {fileID: 2100000, guid: 19e6f5264bbd22f4da00115226b1940e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ramitas
+    second: {fileID: 2100000, guid: a621cfa3f59409844aa30341c3bf8898, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
