@@ -56303,6 +56303,7 @@ MonoBehaviour:
   customSkill: <Keyboard>/i
   useGamepad: 1
   gamepadIndex: 1
+  mirrorGamepadOnRight: 1
 --- !u!114 &1179532890
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -56321,6 +56322,8 @@ MonoBehaviour:
   defaultProjectileOrigin: {fileID: 1179532887}
   maxSkillUses: 5
   skillBar: 0
+  inputBufferSize: 0
+  waitForAttackClip: 1
   hitAnimCooldown: 0.3
 --- !u!1 &1182025817
 GameObject:
@@ -67331,6 +67334,7 @@ MonoBehaviour:
   customSkill: <Keyboard>/i
   useGamepad: 1
   gamepadIndex: 0
+  mirrorGamepadOnRight: 1
 --- !u!114 &1400611812
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -67349,6 +67353,8 @@ MonoBehaviour:
   defaultProjectileOrigin: {fileID: 1400611807}
   maxSkillUses: 5
   skillBar: 0
+  inputBufferSize: 0
+  waitForAttackClip: 1
   hitAnimCooldown: 0.3
 --- !u!114 &1400611813
 MonoBehaviour:
@@ -101350,7 +101356,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MatchSetupManager
   playerLeft: {fileID: 1400611807}
   playerRight: {fileID: 1179532887}
-  defaultLeftPrefab: {fileID: 4538947174743976917, guid: 6e1152841c7dc78418d8dfd1efac04ca, type: 3}
+  defaultLeftPrefab: {fileID: 6478643309176538959, guid: f5d63edcd409f354fbf221746fd1cc9b, type: 3}
   defaultRightPrefab: {fileID: 5844649462466783695, guid: 990bc29cde81e0f468f38c486a9957ee, type: 3}
   leftBars: {fileID: 4832442598639287930}
   rightBars: {fileID: 1190058070014868}
