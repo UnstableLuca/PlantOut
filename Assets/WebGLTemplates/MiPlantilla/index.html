@@ -16,8 +16,10 @@
   </head>
   <body>
     <div id="unity-container" class="unity-desktop">
-      <div id="unity-fullscreen-container">
+      <div id="unity-fullscreen-container" style="position:relative;">
         <canvas id="unity-canvas" width="{{{ WIDTH }}}" height="{{{ HEIGHT }}}" tabindex="-1"></canvas>
+
+        <!-- Pantalla de carga original (logo, barra, % y consejos) -->
         <div id="unity-loading-container" style="display:block;">
           <div id="unity-loading-bar" style="display:block;">
             <div id="unity-logo"></div>
@@ -28,7 +30,19 @@
             <div id="unity-loading-tip" style="margin-top:14px; max-width:340px; margin-left:auto; margin-right:auto; color:#d0d0d0; font-family:sans-serif; font-size:13px; font-style:italic; text-align:center; line-height:1.4; min-height:36px;"></div>
           </div>
         </div>
+
+        <!-- Capa del vídeo de carga -->
+        <div id="intro-video-overlay" style="display:flex; position:absolute; inset:0; background:#000; align-items:center; justify-content:center; z-index:20;">
+          <video id="intro-video" src="TemplateData/intro.mp4" autoplay muted playsinline style="width:100%; height:100%; object-fit:cover;"></video>
+          <button id="intro-sound-btn" type="button" title="Activar sonido" aria-label="Activar sonido" style="position:absolute; top:16px; right:16px; width:44px; height:44px; border-radius:50%; border:none; background:rgba(0,0,0,0.6); color:#fff; font-size:20px; line-height:44px; text-align:center; cursor:pointer; z-index:21;">
+            🔇
+          </button>
+          <button id="intro-continue-btn" type="button" style="display:none; position:absolute; bottom:24px; right:24px; padding:12px 24px; font-family:sans-serif; font-size:16px; font-weight:bold; color:#fff; background:#e0bf00; border:none; border-radius:8px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.4);">
+            Avanzar
+          </button>
+        </div>
       </div>
+
       <div id="unity-warning"> </div>
       <div id="unity-footer">
         <div id="unity-logo-title-footer"></div>
@@ -131,10 +145,55 @@
         const loadingText = document.querySelector("#unity-loading-text");
         const loadingTip = document.querySelector("#unity-loading-tip");
 
+        const videoOverlay = document.querySelector("#intro-video-overlay");
+        const introVideo = document.querySelector("#intro-video");
+        const soundBtn = document.querySelector("#intro-sound-btn");
+        const continueBtn = document.querySelector("#intro-continue-btn");
+
+        let juegoCargado = false;
+
+        function ocultarVideo() {
+          introVideo.pause();
+          introVideo.muted = true;
+          videoOverlay.style.display = "none";
+        }
+
+        // Botón para activar o silenciar el audio del vídeo
+        soundBtn.addEventListener("click", () => {
+          introVideo.muted = !introVideo.muted;
+          if (introVideo.muted) {
+            soundBtn.textContent = "🔇";
+            soundBtn.title = "Activar sonido";
+            soundBtn.setAttribute("aria-label", "Activar sonido");
+          } else {
+            soundBtn.textContent = "🔊";
+            soundBtn.title = "Silenciar sonido";
+            soundBtn.setAttribute("aria-label", "Silenciar sonido");
+            introVideo.play().catch(() => {});
+          }
+        });
+
+        // Si el vídeo acaba y el juego sigue cargando, se quita y se ve tu pantalla de carga
+        introVideo.addEventListener("ended", () => {
+          if (!juegoCargado) {
+            ocultarVideo();
+          }
+        });
+
+        // Si el vídeo falla o no se encuentra, pasa directo a tu pantalla de carga
+        introVideo.addEventListener("error", () => {
+          ocultarVideo();
+        });
+
+        // Botón "Avanzar": solo aparece cuando el juego ya terminó de cargar
+        continueBtn.addEventListener("click", () => {
+          ocultarVideo();
+        });
+
         const consejos = [
-          "Dato curioso: Las malas hierbas conforman el 98% de la población mundial de plantas restantes en PlantOut.",
-          "Consejo: Si no sabes, dale a todos los botones.",
-          "¿Sabías que Spyke Tyson sigue durmiendo con su peluche de margarita por las noches?"
+          "Dato curioso: escribe aquí el primer consejo o dato del juego.",
+          "Consejo: aquí puedes explicar una mecánica o un atajo útil.",
+          "¿Sabías que...? Añade todas las frases que quieras separadas por comas."
         ];
 
         let indiceConsejo = Math.floor(Math.random() * consejos.length);
@@ -162,6 +221,15 @@
               loadingContainer.style.display = "none";
             }
           }).then((unityInstance) => {
+            juegoCargado = true;
+            clearInterval(tipInterval);
+            loadingContainer.style.display = "none";
+
+            // Si el vídeo sigue visible cuando el juego ya está listo, muestra el botón Avanzar
+            if (videoOverlay.style.display !== "none") {
+              continueBtn.style.display = "block";
+            }
+
 #if SHOW_DIAGNOSTICS
             document.getElementById("diagnostics-icon").onclick = () => {
               unityDiagnostics.openDiagnosticsDiv(unityInstance.GetMetricsInfo);
@@ -192,6 +260,7 @@
             };
 #endif
           }).catch((message) => {
+            ocultarVideo();
             alert(message);
           });
         };
