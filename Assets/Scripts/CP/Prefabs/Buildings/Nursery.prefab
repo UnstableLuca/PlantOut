@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1084630567750429391}
-  - component: {fileID: 3699262978994772258}
+  - component: {fileID: 6310543976943930044}
   m_Layer: 6
   m_Name: Nursery
   m_TagString: Untagged
@@ -38,7 +38,7 @@ Transform:
   - {fileID: 5105769019016414737}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &3699262978994772258
+--- !u!114 &6310543976943930044
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -47,9 +47,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 436920820043899655}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9df1ab25887bbae408ffa02f4eeabcea, type: 3}
+  m_Script: {fileID: 11500000, guid: 404e1ae5b144c2f43bbb2c937bf9cbb3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Pharmacy
+  m_EditorClassIdentifier: Assembly-CSharp::Nursery
+  maxNurses: 2
+  receptionPoints:
+  - {fileID: 3834635109031580177}
+  - {fileID: 3125040827148992115}
   emptyBeds:
   - {fileID: 2774297123842345002}
   - {fileID: 5418920828246670018}
