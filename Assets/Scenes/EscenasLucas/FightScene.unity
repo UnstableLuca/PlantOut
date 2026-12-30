@@ -56325,6 +56325,7 @@ MonoBehaviour:
   inputBufferSize: 0
   waitForAttackClip: 1
   hitAnimCooldown: 0.3
+  rangedDelayAnim: 0.2
 --- !u!1 &1182025817
 GameObject:
   m_ObjectHideFlags: 0
@@ -67356,6 +67357,7 @@ MonoBehaviour:
   inputBufferSize: 0
   waitForAttackClip: 1
   hitAnimCooldown: 0.3
+  rangedDelayAnim: 0.2
 --- !u!114 &1400611813
 MonoBehaviour:
   m_ObjectHideFlags: 0

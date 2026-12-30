@@ -16,7 +16,7 @@ public class ArandinoSkills : SkillController
     [SerializeField, Range(0.1f, 1f)] float slowFactor = 0.5f;
     [SerializeField] float toothpickCooldown = 4f;
     [Tooltip("Tiempo que Arandino no puede hacer otra cosa tras lanzarlo")]
-    [SerializeField] float toothpickLockTime = 0.4f;
+    [SerializeField] float toothpickLockTime = 0.5f;
 
     [Header("Arandanos (mantener con 1-4 cargas)")]
     [SerializeField, Min(1)] int maxBerries = 4;
@@ -28,7 +28,7 @@ public class ArandinoSkills : SkillController
     [Tooltip("Segundos de comba hasta que los arandanos salen disparados")]
     [SerializeField] float swingLaunchDelay = 0.35f;
     [Tooltip("Duracion total del movimiento (Arandino no puede actuar)")]
-    [SerializeField] float swingDuration = 0.7f;
+    [SerializeField] float swingDuration = 0.8f;
     [Tooltip("Prefab del arandano volador (con el componente Projectile). Vacio = golpe instantaneo")]
     [SerializeField] Projectile berryPrefab;
     [Tooltip("Cabeza de Arandino. Vacio = el Projectile Origin del Fighter")]
@@ -53,13 +53,15 @@ public class ArandinoSkills : SkillController
     [Tooltip("Int: arandanos crecidos (0-4)")]
     [SerializeField] string berriesParameter = "Berries";
     [Tooltip("Bool: true mientras mantienes la habilidad cargando arandanos")]
-    [SerializeField] string chargingParameter = "Charging";
     [SerializeField] string toothpickTrigger = "Toothpick";
-    [SerializeField] string swingTrigger = "BerrySwing";
-    [SerializeField] string ultimateGrowTrigger = "UltimateGrow";
-    [SerializeField] string ultimateExplodeTrigger = "UltimateExplode";
+    [SerializeField] string ultimateTrigger = "Ultimate";
+    [SerializeField] string launchTrigger = "BerryLaunch";
+    [Tooltip("Delay entre que se lanza la animación hasta que se lanza el proyectil")]
+    [SerializeField] private float toothpickDelay = 0.5f;
+    [Tooltip("Delay entre que se lanza la animación hasta que se lanza el proyectil")]
+    [SerializeField] private float berryDelay = 0.8f;
 
-    enum Phase { Idle, Holding, Swinging, Casting, UltimateGrow }
+    enum Phase { Idle, Launching, Casting, Ultimate } // Swinging - hab rango, Launching - , Ultimate
 
     Phase phase;
     int berries;
@@ -72,13 +74,13 @@ public class ArandinoSkills : SkillController
     // Estado publico (UI, animacion)
 
     public int Berries => berries;
-    public bool IsGrowingUltimate => phase == Phase.UltimateGrow;
+    public bool IsGrowingUltimate => phase == Phase.Ultimate;
     public float ToothpickCooldownLeft => Mathf.Max(0f, (float)(toothpickReadyAt - Time.timeAsDouble));
 
     public event Action<int> BerriesChanged;
     public event Action UltimateExploded;
 
-    public override bool SuperArmor => phase == Phase.UltimateGrow && !ultimateInterruptible;
+    public override bool SuperArmor => phase == Phase.Ultimate && !ultimateInterruptible;
     #endregion
 
     #region Awake
@@ -110,48 +112,7 @@ public class ArandinoSkills : SkillController
             return;
         }
 
-        // 1-4 cargas: empieza a mantener. Si sueltas antes del primer arandano, es el palillo.
-        if (!fighter.BeginChannel()) return;
-
-        phase = Phase.Holding;
-        holdTimer = 0f;
-        SetBerries(0);
-        SetCharging(true);
-    }
-
-    public override void OnSkillReleased()
-    {
-        if (phase != Phase.Holding) return;
-
-        SetCharging(false);
-
-        if (berries > 0)
-        {
-            StartSwing();
-        }
-        else
-        {
-            EndPhase();      // toque rapido: palillo
-            TryToothpick();
-        }
-    }
-
-    public override void OnChannelInterrupted()
-    {
-        // Te golpean: lo que estuviera creciendo se pierde (las cargas ya gastadas no se devuelven)
-        switch (phase)
-        {
-            case Phase.Holding:
-                SetCharging(false);
-                SetBerries(0);
-                break;
-
-            case Phase.Swinging:
-                if (!launched) SetBerries(0);   // si ya salieron disparados, siguen su camino
-                break;
-        }
-
-        phase = Phase.Idle;
+        TryLaunching(charges);
     }
     #endregion
 
@@ -164,40 +125,9 @@ public class ArandinoSkills : SkillController
 
         switch (phase)
         {
-            case Phase.Holding:
-                holdTimer += dt;
-                while (phase == Phase.Holding && holdTimer >= holdPerBerry)
-                {
-                    holdTimer -= holdPerBerry;
-
-                    // Tope de arandanos o sin barra: espera a que sueltes
-                    if (berries >= maxBerries || !fighter.TrySpendUses(1))
-                    {
-                        holdTimer = 0f;
-                        break;
-                    }
-                    SetBerries(berries + 1);
-                }
-                break;
-
-            case Phase.Swinging:
-                timer += dt;
-                if (!launched && timer >= swingLaunchDelay)
-                {
-                    launched = true;
-                    LaunchBerries();
-                }
-                if (timer >= swingDuration) EndPhase();
-                break;
-
             case Phase.Casting:
                 timer -= dt;
                 if (timer <= 0f) EndPhase();
-                break;
-
-            case Phase.UltimateGrow:
-                timer -= dt;
-                if (timer <= 0f) ExplodeUltimate();
                 break;
         }
     }
@@ -220,20 +150,27 @@ public class ArandinoSkills : SkillController
         toothpickReadyAt = Time.timeAsDouble + toothpickCooldown;
         Trigger(toothpickTrigger);
 
+        StartCoroutine(ToothpickRoutine());
+        return true;
+    }
+
+    IEnumerator ToothpickRoutine()
+    {
+        yield return WaitActionTime(toothpickDelay);
+        
         Fighter rival = fighter.Rival;
-        if (rival == null) return true;   // lo lanzas al aire
+        if (rival == null) yield break;   // lo lanzas al aire
 
         Transform aim = rival.AimPoint;
         if (toothpickPrefab == null || aim == null)
         {
             HitWithToothpick(rival);
-            return true;
+            yield break;
         }
 
         Transform origin = mouthPoint != null ? mouthPoint : fighter.ProjectileOrigin;
         Projectile pick = Instantiate(toothpickPrefab, origin.position, origin.rotation);
         pick.Launch(aim, toothpickSpeed, () => HitWithToothpick(rival));
-        return true;
     }
 
     void HitWithToothpick(Fighter rival)
@@ -250,50 +187,41 @@ public class ArandinoSkills : SkillController
     #endregion
 
     #region Berries
-    void StartSwing()
+    bool TryLaunching(int berries)
     {
-        phase = Phase.Swinging;
-        swingBerries = berries;
-        timer = 0f;
-        launched = false;
-        Trigger(swingTrigger);
+        if (!fighter.BeginChannel()) return false;
+
+        fighter.TrySpendUses(berries);
+
+        phase = Phase.Casting;
+        timer = swingDuration;
+        SetBerries(berries);
+        Trigger(launchTrigger);
+
+        StartCoroutine(BerriesRoutine(berries));
+        return true;
     }
 
-    void LaunchBerries()
+    IEnumerator BerriesRoutine(int amount)
     {
-        int n = swingBerries;
-        float damage = At(damageByBerries, n);
-        float stun = At(stunByBerries, n);
+        yield return WaitActionTime(berryDelay);
+
+        if (phase != Phase.Casting) yield break;
+
+        LaunchBerries(amount);
+    }
+
+    void LaunchBerries(int amount)
+    {
+        float damage = At(damageByBerries, amount);
+        float stun = At(stunByBerries, amount);
 
         SetBerries(0);   // los arandanos salen disparados
 
         Fighter rival = fighter.Rival;
-        if (rival == null || n <= 0) return;
+        if (rival == null || amount <= 0) return;
 
-        StartCoroutine(FlyBerries(n, rival, damage, stun));
-    }
-
-    IEnumerator FlyBerries(int n, Fighter rival, float damage, float stun)
-    {
-        Transform aim = rival.AimPoint;
-        if (berryPrefab == null || aim == null)
-        {
-            HitWithBerries(rival, damage, stun);
-            yield break;
-        }
-
-        Transform origin = berryOrigin != null ? berryOrigin : fighter.ProjectileOrigin;
-
-        for (int i = 0; i < n; i++)
-        {
-            bool last = i == n - 1;
-            Projectile berry = Instantiate(berryPrefab, origin.position, origin.rotation);
-
-            // El golpe (dano + stun) se aplica cuando llega el ultimo arandano
-            berry.Launch(aim, berrySpeed, last ? (Action)(() => HitWithBerries(rival, damage, stun)) : null);
-
-            if (!last && berryStagger > 0f) yield return new WaitForSeconds(berryStagger);
-        }
+        FlyBerries(amount, rival, damage, stun);
     }
 
     void HitWithBerries(Fighter rival, float damage, float stun)
@@ -301,24 +229,51 @@ public class ArandinoSkills : SkillController
         if (rival == null) return;
         rival.ReceiveHit(new HitData(fighter, damage, stun, isSkill: true, parryable: true, kind: AttackKind.Ranged));
     }
+
+    void FlyBerries(int amount, Fighter rival, float damage, float stun)
+    {
+        Transform aim = rival.AimPoint;
+        if (berryPrefab == null || aim == null)
+        {
+            HitWithBerries(rival, damage, stun);
+            return;
+        }
+
+        Transform origin = berryOrigin != null ? berryOrigin : fighter.ProjectileOrigin;
+
+        for (int i = 0; i < amount; i++)
+        {
+            float offsetX = UnityEngine.Random.Range(-0.5f, 0.5f);
+            float offsetY = UnityEngine.Random.Range(-0.0f, 0.5f);
+
+            Projectile berry = Instantiate(berryPrefab, origin.position + new Vector3(offsetX, offsetY, 0f), origin.rotation);
+
+            // El golpe (dano + stun) se aplica cuando llega el ultimo arandano
+            berry.Launch(aim, berrySpeed, (i == amount - 1) ? (Action)(() => HitWithBerries(rival, damage, stun)) : null);
+        }
+    }
     #endregion
 
     #region Ultimate
+    // ---- LA ULTI ES DARLE A UN BOTON Y SE ANIMA TODO DEL TIRON -----
     void StartUltimate()
     {
         if (!fighter.BeginChannel()) return;
         fighter.TrySpendUses(fighter.MaxSkillUses);
 
-        phase = Phase.UltimateGrow;
+        phase = Phase.Ultimate;
         timer = ultimateGrowTime;
-        Trigger(ultimateGrowTrigger);
+        Trigger(ultimateTrigger);
+
+        StartCoroutine(ExplodeUltimate());
     }
 
-    void ExplodeUltimate()
+    IEnumerator ExplodeUltimate()
     {
+        yield return WaitActionTime(2.0f);
+        
         phase = Phase.Idle;
         fighter.EndChannel();
-        Trigger(ultimateExplodeTrigger);
 
         Fighter rival = fighter.Rival;
         if (rival != null)
@@ -328,6 +283,8 @@ public class ArandinoSkills : SkillController
 
         // El coste: Arandino queda aturdido mientras vuelven a crecer los arandanos
         fighter.Stun(selfStunDuration);
+
+        yield return null;
     }
     #endregion
 
@@ -339,7 +296,6 @@ public class ArandinoSkills : SkillController
         fighter.EndChannel();
         toothpickReadyAt = 0;
         SetBerries(0);
-        SetCharging(false);
     }
 
     void SetBerries(int value)
@@ -348,12 +304,6 @@ public class ArandinoSkills : SkillController
         if (animator != null && !string.IsNullOrEmpty(berriesParameter))
             animator.SetInteger(berriesParameter, berries);
         BerriesChanged?.Invoke(berries);
-    }
-
-    void SetCharging(bool value)
-    {
-        if (animator != null && !string.IsNullOrEmpty(chargingParameter))
-            animator.SetBool(chargingParameter, value);
     }
 
     void Trigger(string trigger)
@@ -365,6 +315,16 @@ public class ArandinoSkills : SkillController
     {
         if (values == null || values.Length == 0) return fallback;
         return values[Mathf.Clamp(index, 0, values.Length - 1)];
+    }
+
+    IEnumerator WaitActionTime(float seconds)
+    {
+        float remaining = seconds;
+        while (remaining > 0)
+        {
+            remaining -= Time.deltaTime * fighter.ActionSpeed;
+            yield return null;
+        }
     }
     #endregion
 }

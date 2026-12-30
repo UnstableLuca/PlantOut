@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class Fighter : MonoBehaviour, IFighter
@@ -29,6 +30,8 @@ public class Fighter : MonoBehaviour, IFighter
     [Header("Animacion de golpe")]
     [Tooltip("Tiempo minimo entre dos animaciones de golpe (evita que los ticks de una ulti la reinicien cada 0,1 s)")]
     [SerializeField, Min(0f)] float hitAnimCooldown = 0.3f;
+    [Tooltip("Tiempo de delay en segundos entre que inicia la animacion de disparar hasta que sale el proyectil.")]
+    [SerializeField] float rangedDelayAnim = 0.3f;
 
     // Acciones Base (Inyectadas por PlantCharacterModule desde el prefab hijo)
     private PlayerAction meleeAction;
@@ -351,6 +354,14 @@ public class Fighter : MonoBehaviour, IFighter
 
     private IEnumerator ActionRoutine(PlayerAction action, ActionContext ctx)
     {
+        if (action is AttackAction attack)
+        {
+            if (AttackKind.Ranged == attack.kind)
+            {
+                yield return WaitActionTime(rangedDelayAnim);
+            }
+        }
+        
         float spd = Mathf.Max(0.1f, actionSpeed);
 
         // Fase 1: Startup
@@ -802,6 +813,18 @@ public class Fighter : MonoBehaviour, IFighter
     public int GetStatusLevel(StatusEffect effect)
     {
         return effect == StatusEffect.Swarm && hasSwarm ? swarmBugsRemaining : 0;
+    }
+    #endregion
+
+    #region Utils
+    IEnumerator WaitActionTime(float seconds)
+    {
+        float remaining = seconds;
+        while (remaining > 0)
+        {
+            remaining -= Time.deltaTime * ActionSpeed;
+            yield return null;
+        }
     }
     #endregion
 
