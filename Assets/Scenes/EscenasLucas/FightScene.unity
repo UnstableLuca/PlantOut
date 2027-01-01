@@ -35287,6 +35287,9 @@ Transform:
   - {fileID: 2135834313}
   - {fileID: 2037859764}
   - {fileID: 184376906}
+  - {fileID: 1343237628}
+  - {fileID: 1016247578}
+  - {fileID: 1896093528}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &734800195
@@ -49059,6 +49062,63 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1012481289}
   m_Mesh: {fileID: 8729495619384094015, guid: bb55d55c3a2338b4d8305ba864915b7e, type: 3}
+--- !u!1 &1016247577
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1016247578}
+  - component: {fileID: 1016247579}
+  m_Layer: 0
+  m_Name: 'Hitflash Manager '
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1016247578
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1016247577}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 732366644}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1016247579
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1016247577}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01046f363e270a74b90889ddebf489a7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitFlashController
+  playerLeft: {fileID: 1400611812}
+  playerRight: {fileID: 1179532890}
+  flashColorProperty: _FlashColor
+  flashAmountProperty: _FlashAmount
+  fallbackColorProperty: _BaseColor
+  hitFlashColor: {r: 1, g: 0.94, b: 0.88, a: 1}
+  parryFlashColor: {r: 0.55, g: 0.95, b: 1, a: 1}
+  flashDuration: 0.09
+  blendStrength: 0.8
+  minCooldownPerFighter: 0.08
+  ignoreDamageOverTime: 1
+  flashOnBlocked: 0
+  includeStem: 1
 --- !u!1 &1018765929
 GameObject:
   m_ObjectHideFlags: 0
@@ -64284,6 +64344,58 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1342707488}
   m_Mesh: {fileID: 4487954855262458592, guid: 0f0334ed504bd0f41900712afbaa676e, type: 3}
+--- !u!1 &1343237627
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1343237628}
+  - component: {fileID: 1343237629}
+  m_Layer: 0
+  m_Name: Hitstop Manager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1343237628
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1343237627}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 732366644}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1343237629
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1343237627}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ca07d060227d4f4d8033457a2084291, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitstopManager
+  playerLeft: {fileID: 1400611812}
+  playerRight: {fileID: 1179532890}
+  minDamageForHitstop: 15
+  parryDuration: 0.16
+  strongHitDuration: 0.1
+  skillHitDuration: 0.18
+  hitstopTimeScale: 0.03
+  cooldown: 0.22
 --- !u!1 &1343346352
 GameObject:
   m_ObjectHideFlags: 0
@@ -89891,6 +90003,64 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1894935661}
   m_Mesh: {fileID: 691994419087901884, guid: 0f0334ed504bd0f41900712afbaa676e, type: 3}
+--- !u!1 &1896093527
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1896093528}
+  - component: {fileID: 1896093529}
+  m_Layer: 0
+  m_Name: ParticleManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1896093528
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1896093527}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 732366644}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1896093529
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1896093527}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09d19851555c5e94f9c6a4842c704f35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitParticlesController
+  playerLeft: {fileID: 1400611812}
+  playerRight: {fileID: 1179532890}
+  autoFindFighters: 1
+  plantHitParticlesPrefab: {fileID: 8962253529926779947, guid: 0cb68d28e8a92fb4b984259d801736f4, type: 3}
+  parryParticlesPrefab: {fileID: 2310695004540917806, guid: d880b531b7d198d48829943f0df9360e, type: 3}
+  fallbackOffset: {x: 0, y: 1.1, z: 0}
+  spreadAngle: 35
+  minDamageForParticles: 0
+  minCooldownPerFighter: 0.05
+  scaleCountByDamage: 0
+  baseBurstCount: 10
+  maxBurstCount: 24
+  ignoreDamageOverTime: 1
+  spawnOnBlocked: 0
 --- !u!1 &1898725558
 GameObject:
   m_ObjectHideFlags: 0

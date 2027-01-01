@@ -25,6 +25,10 @@ Shader "2XKO/StylizedToonShader"
         [Header(Outline)]
         _OutlineColor("Outline Color", Color) = (0, 0, 0, 1)
         _OutlineWidth("Outline Width", Range(0, 0.05)) = 0.003
+
+        [Header(Hit Flash)]
+        _FlashColor("Flash Color", Color) = (1, 1, 1, 1)
+        _FlashAmount("Flash Amount", Range(0, 1)) = 0
     }
 
     SubShader
@@ -77,6 +81,8 @@ Shader "2XKO/StylizedToonShader"
                 float _RimSmoothness;
                 float4 _OutlineColor;
                 float _OutlineWidth;
+                float4 _FlashColor;
+                float _FlashAmount;
             CBUFFER_END
 
             Varyings vertOutline(Attributes input)
@@ -91,6 +97,7 @@ Shader "2XKO/StylizedToonShader"
             float4 fragOutline(Varyings input) : SV_Target
             {
                 float3 color = MixFog(_OutlineColor.rgb, input.fogFactor);
+                color = lerp(color, _FlashColor.rgb, saturate(_FlashAmount));
                 return float4(color, _OutlineColor.a);
             }
             ENDHLSL
@@ -158,6 +165,8 @@ Shader "2XKO/StylizedToonShader"
                 float _RimSmoothness;
                 float4 _OutlineColor;
                 float _OutlineWidth;
+                float4 _FlashColor;
+                float _FlashAmount;
             CBUFFER_END
 
             Varyings vert(Attributes input)
@@ -180,10 +189,8 @@ Shader "2XKO/StylizedToonShader"
 
             float4 frag(Varyings input) : SV_Target
             {
-                // Textura base
                 float4 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv) * _BaseColor;
 
-                // Mapeo de normales (Tangent Space -> World Space)
                 float4 rawNormal = SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, input.uv);
                 float3 normalTS = UnpackNormalScale(rawNormal, _BumpScale);
 
@@ -195,18 +202,15 @@ Shader "2XKO/StylizedToonShader"
 
                 float3 N = normalize(mul(normalTS, tbn));
 
-                // Coordenadas de sombra en el mundo
                 float4 shadowCoord = TransformWorldToShadowCoord(input.worldPos);
                 Light mainLight = GetMainLight(shadowCoord);
 
                 float3 L = normalize(mainLight.direction);
                 float3 V = normalize(GetWorldSpaceViewDir(input.worldPos));
 
-                // Atenuamos el aporte de la luz direccional según el slider
                 float3 dirLightColor = mainLight.color * _MainLightInfluence;
                 float3 ambientLight = SampleSH(N) * _AmbientInfluence;
 
-                // 1. Luz Principal (Toon Shading + Sombras proyectadas)
                 float NdotL = dot(N, L);
                 float rawLightIntensity = smoothstep(_ShadowThreshold - _ShadowSmoothness, 
                                                      _ShadowThreshold + _ShadowSmoothness, 
@@ -218,14 +222,12 @@ Shader "2XKO/StylizedToonShader"
                 float3 litColor = dirLightColor + ambientLight;
                 float3 mainToonColor = lerp(darkShadow, litColor, lightIntensity);
 
-                // 2. Rim Light (también escalado por la influencia de la direccional)
                 float NdotV = 1.0 - saturate(dot(N, V));
                 float rimIntensity = smoothstep(_RimThreshold - _RimSmoothness, 
                                                 _RimThreshold + _RimSmoothness, 
                                                 NdotV * NdotL) * mainLight.shadowAttenuation;
                 float3 rimColor = rimIntensity * _RimColor.rgb * dirLightColor;
 
-                // 3. Luces Adicionales (Point, Spot, etc.) mantienen el 100% de su fuerza
                 float3 additionalLightsColor = float3(0.0, 0.0, 0.0);
 
                 #if defined(_ADDITIONAL_LIGHTS)
@@ -250,9 +252,9 @@ Shader "2XKO/StylizedToonShader"
                     LIGHT_LOOP_END
                 #endif
 
-                // Combinación final + Fog
                 float3 finalRGB = albedo.rgb * (mainToonColor + additionalLightsColor) + rimColor;
                 finalRGB = MixFog(finalRGB, input.fogFactor);
+                finalRGB = lerp(finalRGB, _FlashColor.rgb, saturate(_FlashAmount));
 
                 return float4(finalRGB, albedo.a);
             }

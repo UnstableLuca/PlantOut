@@ -580,8 +580,10 @@ public class Fighter : MonoBehaviour, IFighter
         if (skillController != null) finalDamage = skillController.ModifyIncomingDamage(hit, finalDamage);
 
         // Notificar a ScoreSystem
-        HitReceived?.Invoke(new HitReport(hit.Source, this, finalDamage, result, false, hit.Kind, hit.IsSkill));
-
+        HitReceived?.Invoke(new HitReport(
+            hit.Source, this, finalDamage, result,
+            isDamageOverTime: false, kind: hit.Kind, isSkill: hit.IsSkill, allowHitstop: hit.AllowHitstop
+        ));
         // Si entró limpio, evaluar interrupciones y stun
         if (result == BlockResult.None)
         {
@@ -756,7 +758,7 @@ public class Fighter : MonoBehaviour, IFighter
     private void ApplyDirectDotDamage(IDamageable source, float amount)
     {
         if (amount <= 0f) return;
-        HitReceived?.Invoke(new HitReport(source, this, amount, BlockResult.None, true));
+        HitReceived?.Invoke(new HitReport(source, this, amount, BlockResult.None, true, allowHitstop: false));
     }
 
     public void ApplyBuff(StatusEffect effect, float duration)

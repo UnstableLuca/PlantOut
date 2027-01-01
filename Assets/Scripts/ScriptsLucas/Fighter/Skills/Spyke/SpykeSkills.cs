@@ -292,7 +292,7 @@ public class SpykeSkills : SkillController
         if (rival == null) return;
 
         // Bloqueable (reduce el dano) pero no parreable ni da barra: un parry no puede cancelar la ultimate
-        var hit = new HitData(fighter, tickDamage, 0f, isSkill: true, parryable: false);
+        var hit = new HitData(fighter, tickDamage, 0f, isSkill: true, parryable: false, allowHitstop: false);
         rival.ReceiveHit(hit);
     }
 

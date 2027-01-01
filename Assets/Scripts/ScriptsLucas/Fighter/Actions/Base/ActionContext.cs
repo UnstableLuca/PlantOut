@@ -23,20 +23,21 @@ public interface IShootable
 
 public readonly struct HitData
 {
-    public readonly IDamageable Source;   // un Fighter o un bicho
+    public readonly IDamageable Source;
     public readonly float Damage;
-    public readonly float Hitstun;        // 0 si no quieres stun
+    public readonly float Hitstun;
     public readonly bool IsSkill;
-    
-    public readonly bool Parryable;       // false: se puede bloquear pero nunca parrear (p.ej. ticks de la ultimate)
-    public readonly AttackKind Kind;      // los bichos solo mueren por disparos (Ranged)
+    public readonly bool Parryable;
+    public readonly AttackKind Kind;
     public readonly float BlockScale;
     public readonly float ParryScale;
     public readonly bool Interrupts;
+    public readonly bool AllowHitstop;
 
     public HitData(IDamageable source, float damage, float hitstun, bool isSkill,
                    bool parryable = true, AttackKind kind = AttackKind.Melee,
-                   bool interrupts = true, float blockScale = -1f, float parryScale = -1f)
+                   bool interrupts = true, float blockScale = -1f, float parryScale = -1f,
+                   bool allowHitstop = true)
     {
         Source = source;
         Damage = damage;
@@ -47,6 +48,7 @@ public readonly struct HitData
         Interrupts = interrupts;
         BlockScale = blockScale;
         ParryScale = parryScale;
+        AllowHitstop = allowHitstop;
     }
 }
 
@@ -59,9 +61,11 @@ public readonly struct HitReport
     public readonly bool IsDamageOverTime;
     public readonly AttackKind Kind;
     public readonly bool IsSkill;
+    public readonly bool AllowHitstop;
 
     public HitReport(IDamageable source, Fighter victim, float finalDamage, BlockResult result,
-                    bool isDamageOverTime = false, AttackKind kind = AttackKind.Melee, bool isSkill = false)
+                     bool isDamageOverTime = false, AttackKind kind = AttackKind.Melee,
+                     bool isSkill = false, bool allowHitstop = true)
     {
         Source = source;
         Victim = victim;
@@ -70,6 +74,7 @@ public readonly struct HitReport
         IsDamageOverTime = isDamageOverTime;
         Kind = kind;
         IsSkill = isSkill;
+        AllowHitstop = allowHitstop;
     }
 }
 
